@@ -1,10 +1,18 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import Stripe from 'https://esm.sh/stripe@14'
 
-const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
+// ── Soporte de DOS cuentas de Stripe a la vez (transición de cuenta bancaria) ──
+// Cuenta vieja: STRIPE_SECRET_KEY + STRIPE_WEBHOOK_SECRET (ya configuradas).
+// Cuenta nueva: STRIPE_SECRET_KEY_NEW + STRIPE_WEBHOOK_SECRET_NEW (opcionales).
+// Mientras existan suscriptores en la cuenta vieja, ambas siguen funcionando.
+const stripeOld = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
   apiVersion: '2023-10-16',
   httpClient: Stripe.createFetchHttpClient(),
 })
+const _newKey = Deno.env.get('STRIPE_SECRET_KEY_NEW')
+const stripeNew = _newKey
+  ? new Stripe(_newKey, { apiVersion: '2023-10-16', httpClient: Stripe.createFetchHttpClient() })
+  : null
 
 const sb = createClient(
   Deno.env.get('SUPABASE_URL')!,
@@ -30,7 +38,7 @@ async function sendWelcomeEmail(email: string, actionLink: string): Promise<bool
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);">
         <tr>
           <td style="padding:0;margin:0;">
-            <img src="https://nblxzqdtczitpzxdqexz.supabase.co/storage/v1/object/public/assets/logosophie.jpg" alt="Sueco con Sofi" width="600" style="width:100%;max-width:600px;display:block;border:0;"/>
+            <img src="https://suecoconsophie.com/assets/logosophie.jpg" alt="Sueco con Sofi" width="600" style="width:100%;max-width:600px;display:block;border:0;"/>
           </td>
         </tr>
         <tr>
@@ -100,14 +108,24 @@ Deno.serve(async (req) => {
   const sig  = req.headers.get('stripe-signature')
   const body = await req.text()
 
-  let event: Stripe.Event
-  try {
-    event = await stripe.webhooks.constructEventAsync(
-      body, sig!,
-      Deno.env.get('STRIPE_WEBHOOK_SECRET')!
-    )
-  } catch (err) {
-    console.error('Stripe signature error:', err.message)
+  // Verifica la firma contra la cuenta VIEJA y, si no coincide, contra la NUEVA.
+  // Usa la clave (stripe) de la cuenta que haya verificado, para las llamadas a la API.
+  let event: Stripe.Event | null = null
+  let stripe = stripeOld
+  const candidates = [
+    { secret: Deno.env.get('STRIPE_WEBHOOK_SECRET'),     client: stripeOld },
+    { secret: Deno.env.get('STRIPE_WEBHOOK_SECRET_NEW'), client: stripeNew },
+  ]
+  for (const c of candidates) {
+    if (!c.secret || !c.client) continue
+    try {
+      event = await c.client.webhooks.constructEventAsync(body, sig!, c.secret)
+      stripe = c.client
+      break
+    } catch (_err) { /* prueba la siguiente cuenta */ }
+  }
+  if (!event) {
+    console.error('Stripe signature error: no coincide con ninguna cuenta')
     return new Response(JSON.stringify({ error: 'Invalid signature' }), { status: 400 })
   }
 
@@ -127,9 +145,13 @@ Deno.serve(async (req) => {
       // de entorno COURSE_PRICE_IDS (se suman a estos). Si creas un precio nuevo en Stripe,
       // agrégalo aquí o en esa variable.
       const DEFAULT_COURSE_PRICES = [
+        // Cuenta vieja
         'price_1TqSjdFwjkCNpHaAduKUfEiw', // 399 SEK / mes
         'price_1TrFu1FwjkCNpHaA2lsxbHZB', // 339 SEK / mes
         'price_1TuE0zFwjkCNpHaA0HMakdcc', // 357 x3 meses (1071 SEK)
+        // Cuenta nueva
+        'price_1UTkDFGhmgeIxkayVgCy4XLA', // 399 SEK / mes (cuenta nueva)
+        'price_1UTkDoGhmgeIxkaybTbAKXZj', // 1071 SEK / 3 meses (cuenta nueva)
       ]
       const allowProducts = (Deno.env.get('COURSE_PRODUCT_IDS') || '').split(',').map(s => s.trim()).filter(Boolean)
       const allowPrices   = [...DEFAULT_COURSE_PRICES, ...(Deno.env.get('COURSE_PRICE_IDS') || '').split(',').map(s => s.trim()).filter(Boolean)]

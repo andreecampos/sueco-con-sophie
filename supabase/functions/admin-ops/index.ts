@@ -18,7 +18,7 @@ async function sendAccessEmail(email: string, actionLink: string): Promise<boole
     <tr><td align="center">
       <table width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);">
         <tr><td style="padding:0;margin:0;">
-          <img src="https://nblxzqdtczitpzxdqexz.supabase.co/storage/v1/object/public/assets/logosophie.jpg" alt="Sueco con Sofi" width="600" style="width:100%;max-width:600px;display:block;border:0;"/>
+          <img src="https://suecoconsophie.com/assets/logosophie.jpg" alt="Sueco con Sofi" width="600" style="width:100%;max-width:600px;display:block;border:0;"/>
         </td></tr>
         <tr><td style="padding:48px 48px 40px;">
           <h1 style="margin:0 0 20px;color:#003f6b;font-size:26px;font-weight:800;line-height:1.3;">Tu acceso a Sueco con Sophie 🇸🇪</h1>
