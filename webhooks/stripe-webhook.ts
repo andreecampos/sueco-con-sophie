@@ -8,10 +8,11 @@ import Stripe from 'https://esm.sh/stripe@14'
 const stripeOld = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
   apiVersion: '2023-10-16',
   httpClient: Stripe.createFetchHttpClient(),
+  maxNetworkRetries: 3, // reintenta errores de red automáticamente
 })
 const _newKey = Deno.env.get('STRIPE_SECRET_KEY_NEW')
 const stripeNew = _newKey
-  ? new Stripe(_newKey, { apiVersion: '2023-10-16', httpClient: Stripe.createFetchHttpClient() })
+  ? new Stripe(_newKey, { apiVersion: '2023-10-16', httpClient: Stripe.createFetchHttpClient(), maxNetworkRetries: 3 })
   : null
 
 const sb = createClient(
@@ -157,6 +158,7 @@ Deno.serve(async (req) => {
       const allowPrices   = [...DEFAULT_COURSE_PRICES, ...(Deno.env.get('COURSE_PRICE_IDS') || '').split(',').map(s => s.trim()).filter(Boolean)]
       if (allowProducts.length || allowPrices.length) {
         let isCourse = false
+        let checkFailed = false
         try {
           const li = await stripe.checkout.sessions.listLineItems(session.id, { limit: 100, expand: ['data.price.product'] })
           for (const item of (li.data || [])) {
@@ -166,7 +168,15 @@ Deno.serve(async (req) => {
             if ((priceId && allowPrices.includes(priceId)) || (productId && allowProducts.includes(productId))) { isCourse = true; break }
           }
         } catch (e) {
+          checkFailed = true
           console.error('No se pudieron leer los line items del checkout:', (e as any)?.message)
+        }
+        // IMPORTANTE: si NO pudimos verificar el producto (p. ej. error de conexión con Stripe),
+        // NO ignoramos el pago — devolvemos 503 para que Stripe REINTENTE más tarde.
+        // Así ningún pago legítimo se pierde por un hipo temporal.
+        if (checkFailed) {
+          console.error('Verificación de producto falló — se pide reintento a Stripe. session:', session.id)
+          return new Response(JSON.stringify({ error: 'verification_unavailable_retry' }), { status: 503 })
         }
         if (!isCourse) {
           console.log('Pago IGNORADO — no es del curso Vamos Svenska. session:', session.id)
