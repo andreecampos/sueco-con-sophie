@@ -171,12 +171,19 @@ Deno.serve(async (req) => {
           checkFailed = true
           console.error('No se pudieron leer los line items del checkout:', (e as any)?.message)
         }
-        // IMPORTANTE: si NO pudimos verificar el producto (p. ej. error de conexión con Stripe),
-        // NO ignoramos el pago — devolvemos 503 para que Stripe REINTENTE más tarde.
-        // Así ningún pago legítimo se pierde por un hipo temporal.
+        // Si NO pudimos verificar el producto vía API (p. ej. Stripe/red inalcanzable):
+        // usamos una señal de RESPALDO que NO necesita salir a internet.
+        // El curso se vende como SUSCRIPCIÓN → si la sesión es de suscripción, la aceptamos.
+        // Si no es suscripción y no pudimos verificar, devolvemos 503 para que Stripe reintente
+        // (así nunca se pierde un pago legítimo).
         if (checkFailed) {
-          console.error('Verificación de producto falló — se pide reintento a Stripe. session:', session.id)
-          return new Response(JSON.stringify({ error: 'verification_unavailable_retry' }), { status: 503 })
+          if (session.mode === 'subscription') {
+            isCourse = true
+            console.warn('Verificación API no disponible; aceptado por ser SUSCRIPCIÓN (modo degradado). session:', session.id)
+          } else {
+            console.error('Verificación falló y no es suscripción — se pide reintento a Stripe. session:', session.id)
+            return new Response(JSON.stringify({ error: 'verification_unavailable_retry' }), { status: 503 })
+          }
         }
         if (!isCourse) {
           console.log('Pago IGNORADO — no es del curso Vamos Svenska. session:', session.id)
