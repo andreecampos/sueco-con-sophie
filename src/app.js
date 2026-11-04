@@ -7550,7 +7550,9 @@ async function _renderVideos() {
   if (semEl) {
     semEl.innerHTML = '<div class="text-center text-gray-400 text-sm py-6">Cargando…</div>';
     const startMs = await _getStudentStartMs();
-    const weeks = Math.floor((Date.now() - startMs) / VIDEO_WEEK_MS);
+    // Los administradores ven TODOS los videos desbloqueados (para revisar el contenido).
+    const isAdmin = (typeof isAdminUser === 'function') && isAdminUser();
+    const weeks = isAdmin ? 9999 : Math.floor((Date.now() - startMs) / VIDEO_WEEK_MS);
     semEl.innerHTML = VIDEOS_SEMANALES.map(function (v, i) {
       if (i <= weeks) return _videoAccordionCard(v);
       const unlockMs = startMs + i * VIDEO_WEEK_MS;
