@@ -7477,17 +7477,17 @@ function _accesoCard(o) {
    correspondiente. El id es lo que va después de v= o de youtu.be/ en el link.
 ════════════════════════════════════════════════════════════ */
 const VIDEOS_DESDE_CERO = [
-  { id: 'uXUNDgQatDA', titulo: '🚀 De cero a básico en una sola clase', tema: 'Empieza aquí', aprenderas: 'Tu primera clase completa: arranca desde cero y termina entendiendo lo básico.' },
-  { id: 'jiKvd8SDfvc', titulo: 'Habla desde el día 1: pronombres + Å Ä Ö', tema: 'Pronunciación', aprenderas: 'Los pronombres personales y cómo pronunciar bien las vocales suecas Å, Ä y Ö.' },
-  { id: 'cfsZgcJAor8', titulo: 'Suena natural: mejora tu pronunciación', tema: 'Pronunciación', aprenderas: 'Trucos sencillos para que tu sueco suene más natural y te entiendan.' },
-  { id: 'yZwMr8YmjEU', titulo: 'El alfabeto y tus primeras frases', tema: 'Fundamentos', aprenderas: 'El alfabeto sueco y cómo formar tus primeras oraciones con confianza.' },
+  { id: 'uXUNDgQatDA', titulo: 'Pasa de cero a básico con este video', tema: 'Empieza aquí', aprenderas: 'Tu primera clase completa: arranca desde cero y termina entendiendo lo básico.' },
+  { id: 'jiKvd8SDfvc', titulo: 'Aprende Pronombres Personales. ÅÄÖ, Pronunciación', tema: 'Pronunciación', aprenderas: 'Los pronombres personales y cómo pronunciar bien las vocales suecas Å, Ä y Ö.' },
+  { id: 'cfsZgcJAor8', titulo: 'Métodos para Mejorar tu pronunciación', tema: 'Pronunciación', aprenderas: 'Trucos sencillos para que tu sueco suene más natural y te entiendan.' },
+  { id: 'yZwMr8YmjEU', titulo: 'Alfabeto - Oraciones en Sueco', tema: 'Fundamentos', aprenderas: 'El alfabeto sueco y cómo formar tus primeras oraciones con confianza.' },
 ];
 const VIDEOS_SEMANALES = [
-  { id: 'jRBgzf5gBT8', titulo: '📦 Método caja: domina TODOS los tiempos verbales', tema: 'Verbos', aprenderas: 'Infinitivo, presente, pasado y futuro de forma fácil con el método de la caja.' },
-  { id: 'E-hAndUVfM8', titulo: 'Adjetivos: aprende a describir en sueco', tema: 'Adjetivos', aprenderas: 'Usa y concuerda los adjetivos regulares para describir todo lo que quieras.' },
-  { id: 'T-HAa4m1xqw', titulo: 'Preposiciones: conecta tus frases sin trabarte', tema: 'Preposiciones', aprenderas: 'Las preposiciones más usadas y cuándo va cada una.' },
-  { id: 'ebTZkH_QD_M', titulo: 'Un coche / el coche: la forma -en explicada fácil', tema: 'Sustantivos', aprenderas: 'La diferencia entre obestämd y bestämd form (un coche / el coche), sin enredos.' },
-  { id: 'FtxQ3JrggeM', titulo: 'Verbos de ayuda (hjälpverb): habla con soltura', tema: 'Verbos', aprenderas: 'Los verbos auxiliares y cómo combinarlos para hablar con más fluidez.' },
+  { id: 'jRBgzf5gBT8', titulo: 'Método caja 📦: Aprende todos los tiempos (Infinitivo - Presente - Pasado - Futuro)', tema: 'Verbos', aprenderas: 'Infinitivo, presente, pasado y futuro de forma fácil con el método de la caja.' },
+  { id: 'E-hAndUVfM8', titulo: 'Aprende Adjetivos - Adjektiv (regelbundna / regulares)', tema: 'Adjetivos', aprenderas: 'Usa y concuerda los adjetivos regulares para describir todo lo que quieras.' },
+  { id: 'T-HAa4m1xqw', titulo: 'Aprende Preposiciones de una vez por todas', tema: 'Preposiciones', aprenderas: 'Las preposiciones más usadas y cuándo va cada una.' },
+  { id: 'ebTZkH_QD_M', titulo: 'Sustantivos en Sueco, En bil, bilen (bestämd / obestämd form)', tema: 'Sustantivos', aprenderas: 'La diferencia entre obestämd y bestämd form (un coche / el coche), sin enredos.' },
+  { id: 'FtxQ3JrggeM', titulo: 'Aprende los Hjälpverb - Verbos de ayuda', tema: 'Verbos', aprenderas: 'Los verbos auxiliares y cómo combinarlos para hablar con más fluidez.' },
 ];
 const VIDEO_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const VIDEO_DAY_MS = 24 * 60 * 60 * 1000;
