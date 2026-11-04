@@ -7477,17 +7477,17 @@ function _accesoCard(o) {
    correspondiente. El id es lo que va después de v= o de youtu.be/ en el link.
 ════════════════════════════════════════════════════════════ */
 const VIDEOS_DESDE_CERO = [
-  { id: 'uXUNDgQatDA', titulo: 'Pasa de cero a básico en una clase', tema: 'Introducción', aprenderas: 'Una clase completa para arrancar desde cero y llegar a lo básico.' },
-  { id: 'jiKvd8SDfvc', titulo: 'Pronombres personales · Å Ä Ö · Pronunciación', tema: 'Pronunciación', aprenderas: 'Los pronombres personales y cómo pronunciar las vocales suecas Å, Ä y Ö.' },
-  { id: 'cfsZgcJAor8', titulo: 'Métodos para mejorar tu pronunciación', tema: 'Pronunciación', aprenderas: 'Técnicas prácticas para sonar más natural al hablar sueco.' },
-  { id: 'yZwMr8YmjEU', titulo: 'Alfabeto y oraciones en sueco', tema: 'Fundamentos', aprenderas: 'El alfabeto sueco y cómo formar tus primeras oraciones.' },
+  { id: 'uXUNDgQatDA', titulo: '🚀 De cero a básico en una sola clase', tema: 'Empieza aquí', aprenderas: 'Tu primera clase completa: arranca desde cero y termina entendiendo lo básico.' },
+  { id: 'jiKvd8SDfvc', titulo: 'Habla desde el día 1: pronombres + Å Ä Ö', tema: 'Pronunciación', aprenderas: 'Los pronombres personales y cómo pronunciar bien las vocales suecas Å, Ä y Ö.' },
+  { id: 'cfsZgcJAor8', titulo: 'Suena natural: mejora tu pronunciación', tema: 'Pronunciación', aprenderas: 'Trucos sencillos para que tu sueco suene más natural y te entiendan.' },
+  { id: 'yZwMr8YmjEU', titulo: 'El alfabeto y tus primeras frases', tema: 'Fundamentos', aprenderas: 'El alfabeto sueco y cómo formar tus primeras oraciones con confianza.' },
 ];
 const VIDEOS_SEMANALES = [
-  { id: 'jRBgzf5gBT8', titulo: 'Método caja 📦: todos los tiempos verbales', tema: 'Verbos', aprenderas: 'Infinitivo, presente, pasado y futuro con el método de la caja.' },
-  { id: 'E-hAndUVfM8', titulo: 'Adjetivos · Adjektiv (regulares)', tema: 'Adjetivos', aprenderas: 'Cómo usar y concordar los adjetivos regulares en sueco.' },
-  { id: 'T-HAa4m1xqw', titulo: 'Preposiciones', tema: 'Preposiciones', aprenderas: 'Las preposiciones más usadas y cuándo se usa cada una.' },
-  { id: 'ebTZkH_QD_M', titulo: 'En bil, bilen (obestämd / bestämd form)', tema: 'Sustantivos', aprenderas: 'La diferencia entre la forma indeterminada y determinada (un coche / el coche).' },
-  { id: 'FtxQ3JrggeM', titulo: 'Hjälpverb · Verbos de ayuda', tema: 'Verbos', aprenderas: 'Los verbos auxiliares y cómo combinarlos al hablar.' },
+  { id: 'jRBgzf5gBT8', titulo: '📦 Método caja: domina TODOS los tiempos verbales', tema: 'Verbos', aprenderas: 'Infinitivo, presente, pasado y futuro de forma fácil con el método de la caja.' },
+  { id: 'E-hAndUVfM8', titulo: 'Adjetivos: aprende a describir en sueco', tema: 'Adjetivos', aprenderas: 'Usa y concuerda los adjetivos regulares para describir todo lo que quieras.' },
+  { id: 'T-HAa4m1xqw', titulo: 'Preposiciones: conecta tus frases sin trabarte', tema: 'Preposiciones', aprenderas: 'Las preposiciones más usadas y cuándo va cada una.' },
+  { id: 'ebTZkH_QD_M', titulo: 'Un coche / el coche: la forma -en explicada fácil', tema: 'Sustantivos', aprenderas: 'La diferencia entre obestämd y bestämd form (un coche / el coche), sin enredos.' },
+  { id: 'FtxQ3JrggeM', titulo: 'Verbos de ayuda (hjälpverb): habla con soltura', tema: 'Verbos', aprenderas: 'Los verbos auxiliares y cómo combinarlos para hablar con más fluidez.' },
 ];
 const VIDEO_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 const VIDEO_DAY_MS = 24 * 60 * 60 * 1000;
@@ -7584,7 +7584,7 @@ function renderAccesoRapido() {
   const el = document.getElementById('acceso-rapido');
   if (!el) return;
   el.innerHTML = [
-    _accesoCard({ icon: '🎬', bg: '#dbeafe', cardBg: '#eff6ff', cardBorder: '#bfdbfe', title: 'Clases grabadas', text: 'Mira las clases de Sophie en video.', btn: 'Ver clases', btnCls: 'text-blue-700 bg-blue-100', onclick: "showView('videos')" }),
+    _accesoCard({ icon: '🎬', bg: '#dbeafe', cardBg: '#eff6ff', cardBorder: '#bfdbfe', title: 'Videos', text: 'Las clases de Sophie en video.', btn: 'Ver videos', btnCls: 'text-blue-700 bg-blue-100', onclick: "showView('videos')" }),
     _accesoCard({ img: '/juanita/juanita-chancleta.webp', bg: '#ffd9dc', cardBg: '#fff1f2', cardBorder: '#fecdd3', title: 'Practicando con Juanita', text: 'Una mamá latina que te enseña sueco.', badge: 'snart tillgänglig', badgeCls: 'text-rose-600 bg-rose-100', onclick: "openComingSoon('/juanita/juanita-chancleta.webp','Practicando con Juanita','Muy pronto practicarás conversaciones guiadas con Juanita.','Entendido')" }),
     _accesoCard({ icon: '🇸🇪', bg: '#c6f6d5', cardBg: '#f0fdf4', cardBorder: '#bbf7d0', title: '¿Qué tan sueco eres?', text: 'Pon a prueba tus conocimientos.', badge: 'snart tillgänglig', badgeCls: 'text-emerald-600 bg-emerald-100', onclick: "openComingSoon('🇸🇪','¿Qué tan sueco eres?','Muy pronto podrás poner a prueba tus conocimientos.','Entendido')" }),
     _accesoCard({ icon: '🗺️', bg: '#bdeef2', cardBg: '#ecfeff', cardBorder: '#a5f3fc', title: 'Mi viaje por Suecia', text: 'Explora el mapa de Suecia mientras aprendes.', btn: 'Explorar', btnCls: 'text-cyan-700 bg-cyan-100', onclick: "openComingSoon('🗺️','Mi viaje por Suecia','Muy pronto comenzarás tu viaje por Suecia desbloqueando ciudades mientras completas actividades.','Entendido')" }),
