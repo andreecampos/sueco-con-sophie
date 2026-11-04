@@ -1490,6 +1490,47 @@
 </div>
 
 <!-- ═══════════════════════════════════════════════════════════
+     VIEW: CLASES GRABADAS (videos de YouTube, solo alumnos)
+════════════════════════════════════════════════════════════ -->
+<div id="view-videos" class="view" style="background:#f4f7fb; min-height:100vh;">
+  <div class="bg-swe-blue text-white" style="border-bottom:4px solid #FECC02;">
+    <div class="max-w-2xl lg:max-w-5xl mx-auto px-4 py-4 flex items-center gap-3">
+      <button onclick="showView('home')" class="text-white text-2xl leading-none" aria-label="Volver">‹</button>
+      <div><div class="font-black text-lg">🎬 Clases grabadas</div><div class="text-xs text-blue-100">Las clases de Sophie, solo para alumnos.</div></div>
+    </div>
+  </div>
+  <div class="max-w-2xl lg:max-w-5xl mx-auto px-4 py-6">
+    <div class="mb-2 flex items-center gap-2 flex-wrap">
+      <div class="font-black text-gray-800 text-xl">Desde cero</div>
+      <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">Disponible ya</span>
+    </div>
+    <p class="text-sm text-gray-500 mb-4">¿Nunca has aprendido sueco? Empieza por aquí: con estos videos estarás listo/a para el nivel básico.</p>
+    <div id="videos-cero" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
+
+    <div class="mb-2 flex items-center gap-2 flex-wrap">
+      <div class="font-black text-gray-800 text-xl">Videos</div>
+      <span class="text-[11px] font-bold text-amber-700 bg-amber-100 rounded-full px-2 py-0.5">1 nuevo cada semana</span>
+    </div>
+    <p class="text-sm text-gray-500 mb-4">Se desbloquea un video nuevo cada semana, para que lo estudies con calma antes de pasar al siguiente. ¡Síguelos todos con Sophi! 💪</p>
+    <div id="videos-semanales" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <div style="height:40px"></div>
+  </div>
+
+  <!-- Modal del reproductor -->
+  <div id="video-modal" style="display:none; position:fixed; inset:0; z-index:60; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; padding:16px;">
+    <div style="width:100%; max-width:900px;">
+      <div class="flex items-center justify-between mb-2">
+        <div id="video-title" class="text-white font-bold text-sm pr-3" style="min-width:0;"></div>
+        <button onclick="closeVideoModal()" class="text-white text-2xl leading-none flex-shrink-0" aria-label="Cerrar">✕</button>
+      </div>
+      <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden;">
+        <div id="video-frame" style="position:absolute; inset:0;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
      VIEW: APRENDER — módulos de aprendizaje
 ════════════════════════════════════════════════════════════ -->
 <div id="view-aprender" class="view" style="background:#f4f7fb; min-height:100vh;">
@@ -18484,7 +18525,7 @@ window.addEventListener('load', () => {
 window.addEventListener('beforeunload', () => stopSpeech());
 
 // ── Navigation ───────────────────────────────────────────────
-const VIEW_URLS = { home: '/plataforma', login: '/alumnos', alumnos: '/', resenas: '/reseñas', 'admin-v2': '/admin', adminlogin: '/admin' };
+const VIEW_URLS = { home: '/plataforma', login: '/alumnos', alumnos: '/', resenas: '/reseñas', videos: '/clases', 'admin-v2': '/admin', adminlogin: '/admin' };
 
 // Login del panel profesional (/admin) — self-contained, con su propio manejo de error.
 // NOTA: nombre único (adminPanelLogin) para NO colisionar con la adminLogin() clásica.
@@ -18519,6 +18560,7 @@ function showView(id) {
   try { if (VIEW_URLS[id]) history.replaceState(null, '', VIEW_URLS[id]); } catch (e) {}
   try { if (id === 'membresia' && typeof initMembresiaReviews === 'function') initMembresiaReviews(); } catch (e) {}
   try { if (id === 'login' && typeof _renderLoginPhrase === 'function') _renderLoginPhrase(); } catch (e) {}
+  try { if (id === 'videos' && typeof _renderVideos === 'function') _renderVideos(); } catch (e) {}
 }
 
 // Frases suecas motivadoras del login (rotan cada día). Fáciles de entender.
@@ -25856,10 +25898,122 @@ function _accesoCard(o) {
     ${badge}${btn}
   </button>`;
 }
+/* ═══════════════════════════════════════════════════════════
+   CLASES GRABADAS (videos de YouTube) — solo dentro de la plataforma
+   - "Desde cero": disponibles siempre.
+   - "Videos": drip — se desbloquea 1 por semana desde que el alumno empezó.
+   Para AGREGAR un video: añade { id, titulo, tema, aprenderas } a la lista
+   correspondiente. El id es lo que va después de v= o de youtu.be/ en el link.
+════════════════════════════════════════════════════════════ */
+const VIDEOS_DESDE_CERO = [
+  { id: 'uXUNDgQatDA', titulo: 'Pasa de cero a básico en una clase', tema: 'Introducción', aprenderas: 'Una clase completa para arrancar desde cero y llegar a lo básico.' },
+  { id: 'jiKvd8SDfvc', titulo: 'Pronombres personales · Å Ä Ö · Pronunciación', tema: 'Pronunciación', aprenderas: 'Los pronombres personales y cómo pronunciar las vocales suecas Å, Ä y Ö.' },
+  { id: 'cfsZgcJAor8', titulo: 'Métodos para mejorar tu pronunciación', tema: 'Pronunciación', aprenderas: 'Técnicas prácticas para sonar más natural al hablar sueco.' },
+  { id: 'yZwMr8YmjEU', titulo: 'Alfabeto y oraciones en sueco', tema: 'Fundamentos', aprenderas: 'El alfabeto sueco y cómo formar tus primeras oraciones.' },
+];
+const VIDEOS_SEMANALES = [
+  { id: 'jRBgzf5gBT8', titulo: 'Método caja 📦: todos los tiempos verbales', tema: 'Verbos', aprenderas: 'Infinitivo, presente, pasado y futuro con el método de la caja.' },
+  { id: 'E-hAndUVfM8', titulo: 'Adjetivos · Adjektiv (regulares)', tema: 'Adjetivos', aprenderas: 'Cómo usar y concordar los adjetivos regulares en sueco.' },
+  { id: 'T-HAa4m1xqw', titulo: 'Preposiciones', tema: 'Preposiciones', aprenderas: 'Las preposiciones más usadas y cuándo se usa cada una.' },
+  { id: 'ebTZkH_QD_M', titulo: 'En bil, bilen (obestämd / bestämd form)', tema: 'Sustantivos', aprenderas: 'La diferencia entre la forma indeterminada y determinada (un coche / el coche).' },
+  { id: 'FtxQ3JrggeM', titulo: 'Hjälpverb · Verbos de ayuda', tema: 'Verbos', aprenderas: 'Los verbos auxiliares y cómo combinarlos al hablar.' },
+];
+const VIDEO_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+const VIDEO_DAY_MS = 24 * 60 * 60 * 1000;
+
+// Fecha de inicio del alumno (para el desbloqueo semanal). Se cachea una vez.
+let _videoStartMs = null;
+async function _getStudentStartMs() {
+  if (_videoStartMs) return _videoStartMs;
+  let ms = Date.now();
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    const uid = session && session.user ? session.user.id : null;
+    let raw = null;
+    if (uid) {
+      try {
+        const { data } = await sb.from('students').select('created_at, join_date').eq('id', uid).single();
+        if (data) raw = data.join_date || data.created_at;
+      } catch (e) {}
+    }
+    if (!raw && session && session.user) raw = session.user.created_at;
+    const p = raw ? Date.parse(raw) : NaN;
+    if (!isNaN(p)) ms = p;
+  } catch (e) {}
+  _videoStartMs = ms;
+  return ms;
+}
+
+function _videoThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
+
+function _videoCardUnlocked(v) {
+  return '<button onclick="playVideo(\'' + v.id + '\')" class="text-left bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover flex flex-col">'
+    + '<div class="relative" style="aspect-ratio:16/9; background:#000;">'
+    + '<img src="' + _videoThumb(v.id) + '" alt="" class="w-full h-full object-cover" loading="lazy">'
+    + '<span class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/60 flex items-center justify-center text-white text-xl">▶</span></span>'
+    + '</div>'
+    + '<div class="p-3 flex-1 flex flex-col">'
+    + '<div class="text-[10px] font-bold text-swe-blue uppercase tracking-wide mb-1">' + v.tema + '</div>'
+    + '<div class="font-black text-gray-800 text-sm leading-tight mb-1">' + v.titulo + '</div>'
+    + '<div class="text-xs text-gray-500 leading-snug">' + v.aprenderas + '</div>'
+    + '</div></button>';
+}
+
+function _videoCardLocked(v, daysLeft) {
+  return '<div class="relative bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden flex flex-col" style="opacity:.8;">'
+    + '<div class="relative" style="aspect-ratio:16/9; background:#e5e7eb;">'
+    + '<img src="' + _videoThumb(v.id) + '" alt="" class="w-full h-full object-cover" style="filter:grayscale(1) blur(2px);" loading="lazy">'
+    + '<span class="absolute inset-0 flex flex-col items-center justify-center text-center px-2" style="background:rgba(0,0,0,0.35);">'
+    + '<span class="text-2xl mb-1">🔒</span>'
+    + '<span class="text-white text-xs font-black">Disponible en ' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + '</span>'
+    + '</span></div>'
+    + '<div class="p-3 flex-1 flex flex-col">'
+    + '<div class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">' + v.tema + '</div>'
+    + '<div class="font-black text-gray-500 text-sm leading-tight mb-1">' + v.titulo + '</div>'
+    + '<div class="text-xs text-gray-400 leading-snug">' + v.aprenderas + '</div>'
+    + '</div></div>';
+}
+
+async function _renderVideos() {
+  const ceroEl = document.getElementById('videos-cero');
+  const semEl = document.getElementById('videos-semanales');
+  if (ceroEl) ceroEl.innerHTML = VIDEOS_DESDE_CERO.map(_videoCardUnlocked).join('');
+  if (semEl) {
+    semEl.innerHTML = '<div class="col-span-full text-center text-gray-400 text-sm py-6">Cargando…</div>';
+    const startMs = await _getStudentStartMs();
+    const weeks = Math.floor((Date.now() - startMs) / VIDEO_WEEK_MS);
+    semEl.innerHTML = VIDEOS_SEMANALES.map(function (v, i) {
+      if (i <= weeks) return _videoCardUnlocked(v);
+      const unlockMs = startMs + i * VIDEO_WEEK_MS;
+      const daysLeft = Math.max(1, Math.ceil((unlockMs - Date.now()) / VIDEO_DAY_MS));
+      return _videoCardLocked(v, daysLeft);
+    }).join('');
+  }
+}
+
+function playVideo(id) {
+  const v = VIDEOS_DESDE_CERO.concat(VIDEOS_SEMANALES).find(function (x) { return x.id === id; });
+  const titulo = v ? v.titulo : '';
+  const modal = document.getElementById('video-modal');
+  const frame = document.getElementById('video-frame');
+  const t = document.getElementById('video-title');
+  if (!modal || !frame) return;
+  frame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id + '?rel=0&autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;"></iframe>';
+  if (t) t.textContent = titulo;
+  modal.style.display = 'flex';
+}
+function closeVideoModal() {
+  const modal = document.getElementById('video-modal');
+  const frame = document.getElementById('video-frame');
+  if (frame) frame.innerHTML = ''; // detiene la reproducción
+  if (modal) modal.style.display = 'none';
+}
+
 function renderAccesoRapido() {
   const el = document.getElementById('acceso-rapido');
   if (!el) return;
   el.innerHTML = [
+    _accesoCard({ icon: '🎬', bg: '#dbeafe', cardBg: '#eff6ff', cardBorder: '#bfdbfe', title: 'Clases grabadas', text: 'Mira las clases de Sophie en video.', btn: 'Ver clases', btnCls: 'text-blue-700 bg-blue-100', onclick: "showView('videos')" }),
     _accesoCard({ img: '/juanita/juanita-chancleta.webp', bg: '#ffd9dc', cardBg: '#fff1f2', cardBorder: '#fecdd3', title: 'Practicando con Juanita', text: 'Una mamá latina que te enseña sueco.', badge: 'snart tillgänglig', badgeCls: 'text-rose-600 bg-rose-100', onclick: "openComingSoon('/juanita/juanita-chancleta.webp','Practicando con Juanita','Muy pronto practicarás conversaciones guiadas con Juanita.','Entendido')" }),
     _accesoCard({ icon: '🇸🇪', bg: '#c6f6d5', cardBg: '#f0fdf4', cardBorder: '#bbf7d0', title: '¿Qué tan sueco eres?', text: 'Pon a prueba tus conocimientos.', badge: 'snart tillgänglig', badgeCls: 'text-emerald-600 bg-emerald-100', onclick: "openComingSoon('🇸🇪','¿Qué tan sueco eres?','Muy pronto podrás poner a prueba tus conocimientos.','Entendido')" }),
     _accesoCard({ icon: '🗺️', bg: '#bdeef2', cardBg: '#ecfeff', cardBorder: '#a5f3fc', title: 'Mi viaje por Suecia', text: 'Explora el mapa de Suecia mientras aprendes.', btn: 'Explorar', btnCls: 'text-cyan-700 bg-cyan-100', onclick: "openComingSoon('🗺️','Mi viaje por Suecia','Muy pronto comenzarás tu viaje por Suecia desbloqueando ciudades mientras completas actividades.','Entendido')" }),
