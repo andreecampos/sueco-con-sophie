@@ -7515,80 +7515,79 @@ async function _getStudentStartMs() {
   return ms;
 }
 
-function _videoThumb(id) { return 'https://i.ytimg.com/vi/' + id + '/hqdefault.jpg'; }
-
-function _videoCardUnlocked(v) {
-  return '<button onclick="playVideo(\'' + v.id + '\')" class="text-left bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden card-hover flex flex-col">'
-    + '<div class="relative" style="aspect-ratio:16/9; background:#000;">'
-    + '<img src="' + _videoThumb(v.id) + '" alt="" class="w-full h-full object-cover" loading="lazy">'
-    + '<span class="absolute inset-0 flex items-center justify-center"><span class="w-12 h-12 rounded-full bg-black/60 flex items-center justify-center text-white text-xl">▶</span></span>'
-    + '</div>'
-    + '<div class="p-3 flex-1 flex flex-col">'
-    + '<div class="text-[10px] font-bold text-swe-blue uppercase tracking-wide mb-1">' + v.tema + '</div>'
-    + '<div class="font-black text-gray-800 text-sm leading-tight mb-1">' + v.titulo + '</div>'
-    + '<div class="text-xs text-gray-500 leading-snug">' + v.aprenderas + '</div>'
-    + '</div></button>';
+// Tarjeta minimalista desplegable (acordeón): solo el título; al tocarla se abre
+// hacia abajo con la descripción y un botón "Ver video" que carga el reproductor.
+function _videoAccordionCard(v) {
+  return '<div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">'
+    + '<button onclick="toggleVideoCard(\'' + v.id + '\')" class="w-full flex items-center justify-between gap-3 p-4 text-left hover:bg-gray-50 transition-colors">'
+    + '<span class="flex items-center gap-3 min-w-0">'
+    + '<span class="w-9 h-9 rounded-lg bg-blue-50 text-swe-blue flex items-center justify-center text-base flex-shrink-0">▶</span>'
+    + '<span class="font-bold text-gray-800 text-sm leading-snug">' + v.titulo + '</span>'
+    + '</span>'
+    + '<span id="vcchev-' + v.id + '" class="text-gray-400 flex-shrink-0 transition-transform">▾</span>'
+    + '</button>'
+    + '<div id="vcbody-' + v.id + '" style="display:none;" class="px-4 pb-4">'
+    + '<p class="text-sm text-gray-500 mb-3">' + v.aprenderas + '</p>'
+    + '<div id="vcframe-' + v.id + '">'
+    + '<button onclick="loadVideo(\'' + v.id + '\')" class="inline-flex items-center gap-2 bg-swe-blue text-white font-bold text-sm px-4 py-2.5 rounded-xl hover:bg-swe-dark transition-colors">▶ Ver video</button>'
+    + '</div></div></div>';
 }
 
-function _videoCardLocked(v, daysLeft) {
-  return '<div class="relative bg-gray-50 rounded-2xl border border-gray-100 overflow-hidden flex flex-col" style="opacity:.8;">'
-    + '<div class="relative" style="aspect-ratio:16/9; background:#e5e7eb;">'
-    + '<img src="' + _videoThumb(v.id) + '" alt="" class="w-full h-full object-cover" style="filter:grayscale(1) blur(2px);" loading="lazy">'
-    + '<span class="absolute inset-0 flex flex-col items-center justify-center text-center px-2" style="background:rgba(0,0,0,0.35);">'
-    + '<span class="text-2xl mb-1">🔒</span>'
-    + '<span class="text-white text-xs font-black">Disponible en ' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + '</span>'
-    + '</span></div>'
-    + '<div class="p-3 flex-1 flex flex-col">'
-    + '<div class="text-[10px] font-bold text-gray-400 uppercase tracking-wide mb-1">' + v.tema + '</div>'
-    + '<div class="font-black text-gray-500 text-sm leading-tight mb-1">' + v.titulo + '</div>'
-    + '<div class="text-xs text-gray-400 leading-snug">' + v.aprenderas + '</div>'
-    + '</div></div>';
+function _videoLockedCard(v, daysLeft) {
+  return '<div class="bg-gray-50 rounded-xl border border-gray-100 p-4 flex items-center justify-between gap-3" style="opacity:.85;">'
+    + '<span class="flex items-center gap-3 min-w-0">'
+    + '<span class="w-9 h-9 rounded-lg bg-gray-200 text-gray-400 flex items-center justify-center text-base flex-shrink-0">🔒</span>'
+    + '<span class="font-bold text-gray-500 text-sm leading-snug">' + v.titulo + '</span>'
+    + '</span>'
+    + '<span class="text-xs font-bold text-amber-600 bg-amber-50 rounded-full px-2.5 py-1 flex-shrink-0 whitespace-nowrap">En ' + daysLeft + (daysLeft === 1 ? ' día' : ' días') + '</span>'
+    + '</div>';
 }
 
 async function _renderVideos() {
   const ceroEl = document.getElementById('videos-cero');
   const semEl = document.getElementById('videos-semanales');
-  if (ceroEl) ceroEl.innerHTML = VIDEOS_DESDE_CERO.map(_videoCardUnlocked).join('');
+  if (ceroEl) ceroEl.innerHTML = VIDEOS_DESDE_CERO.map(_videoAccordionCard).join('');
   if (semEl) {
-    semEl.innerHTML = '<div class="col-span-full text-center text-gray-400 text-sm py-6">Cargando…</div>';
+    semEl.innerHTML = '<div class="text-center text-gray-400 text-sm py-6">Cargando…</div>';
     const startMs = await _getStudentStartMs();
     const weeks = Math.floor((Date.now() - startMs) / VIDEO_WEEK_MS);
     semEl.innerHTML = VIDEOS_SEMANALES.map(function (v, i) {
-      if (i <= weeks) return _videoCardUnlocked(v);
+      if (i <= weeks) return _videoAccordionCard(v);
       const unlockMs = startMs + i * VIDEO_WEEK_MS;
       const daysLeft = Math.max(1, Math.ceil((unlockMs - Date.now()) / VIDEO_DAY_MS));
-      return _videoCardLocked(v, daysLeft);
+      return _videoLockedCard(v, daysLeft);
     }).join('');
   }
 }
 
-function playVideo(id) {
-  const v = VIDEOS_DESDE_CERO.concat(VIDEOS_SEMANALES).find(function (x) { return x.id === id; });
-  const titulo = v ? v.titulo : '';
-  const modal = document.getElementById('video-modal');
-  const frame = document.getElementById('video-frame');
-  const t = document.getElementById('video-title');
-  if (!modal || !frame) return;
-  frame.innerHTML = '<iframe src="https://www.youtube.com/embed/' + id + '?rel=0&autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;"></iframe>';
-  if (t) t.textContent = titulo;
-  modal.style.display = 'flex';
+// Abre/cierra una tarjeta de video (acordeón).
+function toggleVideoCard(id) {
+  const body = document.getElementById('vcbody-' + id);
+  const chev = document.getElementById('vcchev-' + id);
+  if (!body) return;
+  const isOpen = body.style.display !== 'none';
+  body.style.display = isOpen ? 'none' : 'block';
+  if (chev) chev.style.transform = isOpen ? '' : 'rotate(180deg)';
 }
-function closeVideoModal() {
-  const modal = document.getElementById('video-modal');
-  const frame = document.getElementById('video-frame');
-  if (frame) frame.innerHTML = ''; // detiene la reproducción
-  if (modal) modal.style.display = 'none';
+
+// Carga el reproductor de YouTube dentro de la tarjeta (al pulsar "Ver video").
+function loadVideo(id) {
+  const frame = document.getElementById('vcframe-' + id);
+  if (!frame) return;
+  frame.innerHTML = '<div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden;">'
+    + '<iframe src="https://www.youtube.com/embed/' + id + '?rel=0&autoplay=1" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%;"></iframe>'
+    + '</div>';
 }
 
 function renderAccesoRapido() {
   const el = document.getElementById('acceso-rapido');
   if (!el) return;
   el.innerHTML = [
-    _accesoCard({ icon: '🎬', bg: '#dbeafe', cardBg: '#eff6ff', cardBorder: '#bfdbfe', title: 'Videos', text: 'Las clases de Sophie en video.', btn: 'Ver videos', btnCls: 'text-blue-700 bg-blue-100', onclick: "showView('videos')" }),
     _accesoCard({ img: '/juanita/juanita-chancleta.webp', bg: '#ffd9dc', cardBg: '#fff1f2', cardBorder: '#fecdd3', title: 'Practicando con Juanita', text: 'Una mamá latina que te enseña sueco.', badge: 'snart tillgänglig', badgeCls: 'text-rose-600 bg-rose-100', onclick: "openComingSoon('/juanita/juanita-chancleta.webp','Practicando con Juanita','Muy pronto practicarás conversaciones guiadas con Juanita.','Entendido')" }),
     _accesoCard({ icon: '🇸🇪', bg: '#c6f6d5', cardBg: '#f0fdf4', cardBorder: '#bbf7d0', title: '¿Qué tan sueco eres?', text: 'Pon a prueba tus conocimientos.', badge: 'snart tillgänglig', badgeCls: 'text-emerald-600 bg-emerald-100', onclick: "openComingSoon('🇸🇪','¿Qué tan sueco eres?','Muy pronto podrás poner a prueba tus conocimientos.','Entendido')" }),
     _accesoCard({ icon: '🗺️', bg: '#bdeef2', cardBg: '#ecfeff', cardBorder: '#a5f3fc', title: 'Mi viaje por Suecia', text: 'Explora el mapa de Suecia mientras aprendes.', btn: 'Explorar', btnCls: 'text-cyan-700 bg-cyan-100', onclick: "openComingSoon('🗺️','Mi viaje por Suecia','Muy pronto comenzarás tu viaje por Suecia desbloqueando ciudades mientras completas actividades.','Entendido')" }),
-    _accesoCard({ icon: '🏆', bg: '#e0d7fb', cardBg: '#f5f3ff', cardBorder: '#ddd6fe', title: 'Logros', text: 'Tus premios y medallas.', btn: 'Ver mis premios', btnCls: 'text-violet-600 bg-violet-100', onclick: "openLogros()" })
+    _accesoCard({ icon: '🏆', bg: '#e0d7fb', cardBg: '#f5f3ff', cardBorder: '#ddd6fe', title: 'Logros', text: 'Tus premios y medallas.', btn: 'Ver mis premios', btnCls: 'text-violet-600 bg-violet-100', onclick: "openLogros()" }),
+    _accesoCard({ icon: '🎬', bg: '#dbeafe', cardBg: '#eff6ff', cardBorder: '#bfdbfe', title: 'Videos', text: 'Las clases de Sophie en video.', btn: 'Ver videos', btnCls: 'text-blue-700 bg-blue-100', onclick: "showView('videos')" })
   ].join('');
 }
 function renderInicio() {

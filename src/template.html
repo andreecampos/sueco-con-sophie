@@ -1505,28 +1505,15 @@
       <span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 rounded-full px-2 py-0.5">Disponible ya</span>
     </div>
     <p class="text-sm text-gray-500 mb-4">¿Nunca has aprendido sueco? Empieza por aquí: con estos videos estarás listo/a para el nivel básico.</p>
-    <div id="videos-cero" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-8"></div>
+    <div id="videos-cero" class="space-y-3 mb-8 max-w-2xl"></div>
 
     <div class="mb-2 flex items-center gap-2 flex-wrap">
       <div class="font-black text-gray-800 text-xl">Básico</div>
       <span class="text-[11px] font-bold text-amber-700 bg-amber-100 rounded-full px-2 py-0.5">1 nuevo cada semana</span>
     </div>
     <p class="text-sm text-gray-500 mb-4">Se desbloquea un video nuevo cada semana, para que lo estudies con calma antes de pasar al siguiente. ¡Síguelos todos con Sophi! 💪</p>
-    <div id="videos-semanales" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <div id="videos-semanales" class="space-y-3 max-w-2xl"></div>
     <div style="height:40px"></div>
-  </div>
-
-  <!-- Modal del reproductor -->
-  <div id="video-modal" style="display:none; position:fixed; inset:0; z-index:60; background:rgba(0,0,0,0.85); align-items:center; justify-content:center; padding:16px;">
-    <div style="width:100%; max-width:900px;">
-      <div class="flex items-center justify-between mb-2">
-        <div id="video-title" class="text-white font-bold text-sm pr-3" style="min-width:0;"></div>
-        <button onclick="closeVideoModal()" class="text-white text-2xl leading-none flex-shrink-0" aria-label="Cerrar">✕</button>
-      </div>
-      <div style="position:relative; width:100%; aspect-ratio:16/9; background:#000; border-radius:12px; overflow:hidden;">
-        <div id="video-frame" style="position:absolute; inset:0;"></div>
-      </div>
-    </div>
   </div>
 </div>
 
