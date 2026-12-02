@@ -438,53 +438,24 @@
 
     <!-- DERECHA: reseñas + precios + FAQ -->
     <div class="contents lg:flex lg:flex-col lg:gap-8">
-      <!-- PRECIOS / INSCRIPCIÓN -->
+      <!-- PRECIOS (la página de inicio vende: muestra precios; registrarse pasa a Membresía) -->
       <div id="precios-box" class="order-3 lg:order-2 rounded-2xl p-5 text-white shadow-lg" style="background:linear-gradient(160deg,#0a4d84,#00335A);">
         <div class="mb-1">
-          <div class="font-black text-base leading-tight">INSCRÍBETE EN 2 PASOS</div>
+          <div class="font-black text-base leading-tight">PRECIOS SIMPLES, SIN COMPROMISOS</div>
         </div>
         <p class="text-blue-100 text-xs mb-4">Cancela cuando quieras · Pago seguro con Stripe</p>
-
-        <!-- ══ FORMULARIO (paso 1 y 2) ══ -->
-        <div id="enroll-form">
-          <!-- Paso 1: horario -->
-          <div class="text-[11px] font-black text-yellow-300 tracking-wide mb-2">1 · ELIGE TU HORARIO</div>
-          <div id="enroll-horarios" class="space-y-2 mb-2">
-            <div class="text-blue-100 text-xs">Cargando horarios…</div>
+        <div class="space-y-2.5">
+          <div class="w-full text-left rounded-xl p-3.5 bg-yellow-50 text-gray-800 flex items-center justify-between border-2 border-yellow-400 ring-2 ring-yellow-300 shadow-md relative">
+            <span class="absolute -top-2 right-3 text-[9px] font-black px-2 py-0.5 rounded-full" style="background:#FECC02; color:#00335A;">MÁS POPULAR</span>
+            <div><div class="flex items-center gap-2"><span class="font-black">3 meses</span><span class="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">AHORRA 10%</span></div><div class="text-xs text-gray-500 mt-0.5">Total 1 071 kr · cada 3 meses</div></div>
+            <div class="text-right flex-shrink-0"><div class="font-black text-swe-blue text-xl leading-none">357</div><div class="text-[11px] text-gray-500">kr/mes</div></div>
           </div>
-          <p id="enroll-nota" class="text-blue-100 text-[11px] leading-snug mb-4 hidden"></p>
-
-          <!-- Paso 2: datos -->
-          <div class="text-[11px] font-black text-yellow-300 tracking-wide mb-2">2 · TUS DATOS</div>
-          <div class="space-y-2 mb-3">
-            <input id="enroll-nombre" type="text" placeholder="Nombre y apellido" class="w-full rounded-xl px-3.5 py-3 text-sm text-gray-800" style="border:none;">
-            <input id="enroll-email" type="email" placeholder="Correo electrónico" class="w-full rounded-xl px-3.5 py-3 text-sm text-gray-800" style="border:none;">
-            <input id="enroll-tel" type="tel" placeholder="WhatsApp (con código de país, ej. +46...)" class="w-full rounded-xl px-3.5 py-3 text-sm text-gray-800" style="border:none;">
+          <div class="w-full text-left rounded-xl p-3.5 bg-white text-gray-800 flex items-center justify-between border-2 border-gray-200">
+            <div><div class="font-black">Mensual</div><div class="text-xs text-gray-500 mt-0.5">Cancela cuando quieras</div></div>
+            <div class="text-right flex-shrink-0"><div class="font-black text-gray-800 text-xl leading-none"><span id="landing-price-1m">399</span></div><div class="text-[11px] text-gray-500">kr/mes</div></div>
           </div>
-          <p id="enroll-err" class="text-yellow-300 text-xs font-bold mb-2 hidden"></p>
-          <button onclick="enrollSubmit()" id="enroll-send" class="w-full rounded-xl py-3.5 font-black" style="background:#FECC02; color:#00335A; border:none; cursor:pointer; font-family:inherit; font-size:1.05rem;">Enviar →</button>
         </div>
-
-        <!-- ══ PASO 3: pago (se revela al enviar) ══ -->
-        <div id="enroll-pay" class="hidden">
-          <div class="rounded-xl bg-green-500/20 border border-green-400/40 px-3.5 py-3 mb-4 text-sm">
-            <div class="font-black text-green-200">✓ ¡Solicitud enviada!</div>
-            <div class="text-blue-50 text-xs mt-0.5">Último paso: elige tu plan y completa el pago. Luego Sophie te contacta por WhatsApp.</div>
-          </div>
-          <div class="text-[11px] font-black text-yellow-300 tracking-wide mb-2">3 · ELIGE TU PLAN Y PAGA</div>
-          <div class="space-y-2.5">
-            <button type="button" data-plan="3m" onclick="selectPlan('3m')" class="plan-card w-full text-left rounded-xl p-3.5 bg-yellow-50 text-gray-800 flex items-center justify-between border-2 border-yellow-400 ring-2 ring-yellow-300 shadow-md relative transition-all">
-              <span class="absolute -top-2 right-3 text-[9px] font-black px-2 py-0.5 rounded-full" style="background:#FECC02; color:#00335A;">MÁS POPULAR</span>
-              <div><div class="flex items-center gap-2"><span class="font-black">3 meses</span><span class="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">AHORRA 10%</span></div><div class="text-xs text-gray-500 mt-0.5">Total 1 071 kr · cada 3 meses</div></div>
-              <div class="text-right flex-shrink-0"><div class="font-black text-swe-blue text-xl leading-none">357</div><div class="text-[11px] text-gray-500">kr/mes</div></div>
-            </button>
-            <button type="button" data-plan="1m" onclick="selectPlan('1m')" class="plan-card w-full text-left rounded-xl p-3.5 bg-white text-gray-800 flex items-center justify-between border-2 border-gray-200 transition-all">
-              <div><div class="font-black">Mensual</div><div class="text-xs text-gray-500 mt-0.5">Cancela cuando quieras</div></div>
-              <div class="text-right flex-shrink-0"><div class="font-black text-gray-800 text-xl leading-none"><span id="landing-price-1m">399</span></div><div class="text-[11px] text-gray-500">kr/mes</div></div>
-            </button>
-          </div>
-          <button onclick="startCheckout()" class="w-full mt-4 rounded-xl py-3.5 font-black" style="background:#FECC02; color:#00335A; border:none; cursor:pointer; font-family:inherit; font-size:1.05rem;">Empezar ahora →</button>
-        </div>
+        <button onclick="showView('membresia')" class="w-full mt-4 rounded-xl py-3.5 font-black" style="background:#FECC02; color:#00335A; border:none; cursor:pointer; font-family:inherit; font-size:1.05rem;">Regístrate aquí →</button>
       </div>
 
       <!-- RESEÑAS (carrusel) -->
@@ -585,8 +556,51 @@
 
   <div class="max-w-4xl mx-auto px-4 pb-2">
 
+    <!-- ══════════ FORMULARIO DE INSCRIPCIÓN ══════════ -->
+    <div class="max-w-xl mx-auto -mt-10 relative z-10">
+      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-7">
+        <div class="text-center mb-5">
+          <div class="text-2xl mb-1">🇸🇪</div>
+          <h2 class="text-xl sm:text-2xl font-black text-gray-900 leading-tight">Estás a un paso de estudiar con Sueco con Sophie</h2>
+          <p class="text-gray-500 text-sm mt-2">Completa tus datos para registrarte. Es rápido y sencillo.</p>
+        </div>
+
+        <!-- Paso 1: horario -->
+        <div class="text-xs font-black text-swe-blue tracking-wide mb-2">1 · ELIGE TU HORARIO</div>
+        <div id="enroll-horarios" class="space-y-2.5 mb-2">
+          <div class="text-gray-400 text-sm">Cargando horarios…</div>
+        </div>
+        <p id="enroll-nota" class="text-gray-500 text-sm leading-snug mb-5 hidden bg-blue-50 rounded-xl px-3.5 py-2.5"></p>
+
+        <!-- Paso 2: datos -->
+        <div class="text-xs font-black text-swe-blue tracking-wide mb-3">2 · TUS DATOS</div>
+        <div class="space-y-3.5 mb-5">
+          <div>
+            <label for="enroll-nombre" class="block text-sm font-bold text-gray-700 mb-1.5">Nombre y apellido</label>
+            <input id="enroll-nombre" type="text" placeholder="Ej: María López" class="w-full rounded-xl px-4 py-3 text-base text-gray-800 border-2 border-gray-200 focus:border-swe-blue outline-none" style="font-family:inherit;">
+          </div>
+          <div>
+            <label for="enroll-email" class="block text-sm font-bold text-gray-700 mb-1.5">Correo electrónico</label>
+            <input id="enroll-email" type="email" placeholder="tu@correo.com" class="w-full rounded-xl px-4 py-3 text-base text-gray-800 border-2 border-gray-200 focus:border-swe-blue outline-none" style="font-family:inherit;">
+          </div>
+          <div>
+            <label for="enroll-tel" class="block text-sm font-bold text-gray-700 mb-1.5">WhatsApp</label>
+            <input id="enroll-tel" type="tel" placeholder="Ej: +46 70 123 45 67" class="w-full rounded-xl px-4 py-3 text-base text-gray-800 border-2 border-gray-200 focus:border-swe-blue outline-none" style="font-family:inherit;">
+            <p class="text-xs text-gray-400 mt-1.5">Incluye el código de tu país (ej. +46 Suecia, +51 Perú, +34 España). Así Sophie te agrega al grupo.</p>
+          </div>
+        </div>
+        <button onclick="enrollSubmit()" id="enroll-send" class="w-full rounded-xl py-4 font-black text-white text-lg" style="background:#006AA7; border:none; cursor:pointer; font-family:inherit;">Registrarme →</button>
+
+        <!-- Confirmación (tras enviar) -->
+        <div id="enroll-done" class="hidden mt-4 rounded-xl bg-green-50 border border-green-200 px-4 py-3.5 text-center">
+          <div class="font-black text-green-700">✓ ¡Datos registrados!</div>
+          <div class="text-sm text-gray-600 mt-0.5">Ahora elige tu plan aquí abajo y completa el pago. 👇</div>
+        </div>
+      </div>
+    </div>
+
     <!-- RESEÑAS (entre el texto y los precios) -->
-    <div id="membresia-reviews-wrap" class="mt-8 mb-8">
+    <div id="membresia-reviews-wrap" class="mt-10 mb-8">
       <div class="flex items-center justify-between mb-3 px-1">
         <h3 class="font-black text-gray-800 text-sm sm:text-base">Lo que dicen nuestros alumnos</h3>
         <button onclick="goResenasFromLanding()" class="text-swe-blue text-xs font-bold hover:underline">Ver todas →</button>
@@ -600,7 +614,7 @@
     </div>
 
     <!-- TARJETAS DE PRECIOS -->
-    <div class="grid md:grid-cols-2 gap-5 items-stretch">
+    <div id="membresia-precios" class="grid md:grid-cols-2 gap-5 items-stretch">
 
       <!-- 3 MESES (popular) -->
       <div class="bg-white rounded-2xl shadow-xl border-2 border-yellow-400 p-6 flex flex-col relative">
@@ -18585,6 +18599,7 @@ function showView(id) {
   try { _updateBottomNav(id); } catch (e) {}
   try { if (VIEW_URLS[id]) history.replaceState(null, '', VIEW_URLS[id]); } catch (e) {}
   try { if (id === 'membresia' && typeof initMembresiaReviews === 'function') initMembresiaReviews(); } catch (e) {}
+  try { if (id === 'membresia' && typeof renderEnrollHorarios === 'function') renderEnrollHorarios(); } catch (e) {}
   try { if (id === 'login' && typeof _renderLoginPhrase === 'function') _renderLoginPhrase(); } catch (e) {}
   try { if (id === 'videos' && typeof _renderVideos === 'function') _renderVideos(); } catch (e) {}
 }
@@ -21278,6 +21293,13 @@ function _renderPlanSelection() {
   });
 }
 async function startCheckout() {
+  // Antes de pagar hay que registrarse (así la solicitud se amarra al pago).
+  if (!_enrollSolId) {
+    enrollPopup('Primero completa tus datos arriba y pulsa «Registrarme». Luego podrás pagar.');
+    const form = document.getElementById('enroll-nombre');
+    if (form) setTimeout(() => form.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    return;
+  }
   if (_selectedPlan === '1m') { openEnrollLink(); return; }
   // 3 meses
   if (ENROLL_LINK_3M) { window.open(_stripeUrlWith(ENROLL_LINK_3M), '_blank'); }
@@ -21315,48 +21337,82 @@ async function renderEnrollHorarios() {
     else nota.classList.add('hidden');
   }
   if (!_enrollHorarios.length) {
-    box.innerHTML = '<div class="rounded-xl bg-white/10 px-3.5 py-3 text-xs text-blue-50">Escríbenos por WhatsApp para ver los horarios disponibles. 🙂</div>';
+    box.innerHTML = '<div class="rounded-xl bg-blue-50 px-3.5 py-3 text-sm text-gray-600">Escríbenos por WhatsApp para ver los horarios disponibles. 🙂</div>';
     return;
   }
   box.innerHTML = _enrollHorarios.map((h, i) => {
     const on = i === _enrollSel;
     const nivel = (h.nivel || '').trim();
-    return `<button type="button" onclick="selectHorario(${i})" class="w-full text-left rounded-xl p-3 flex items-center justify-between transition-all ${on ? 'bg-yellow-50 text-gray-800 ring-2 ring-yellow-300 border-2 border-yellow-400' : 'bg-white/10 text-white border-2 border-white/15 hover:bg-white/15'}">
+    return `<button type="button" onclick="selectHorario(${i})" class="w-full text-left rounded-xl p-3.5 flex items-center justify-between transition-all ${on ? 'bg-yellow-50 ring-2 ring-yellow-300 border-2 border-yellow-400' : 'bg-gray-50 border-2 border-gray-200 hover:border-swe-blue/40'}">
       <div>
-        <div class="font-black text-sm">${_esc(h.titulo || '')}${h.hora ? ' · ' + _esc(h.hora) : ''}</div>
-        ${nivel ? `<div class="text-[11px] ${on ? 'text-gray-500' : 'text-blue-100'} mt-0.5">Nivel ${_esc(nivel)}</div>` : ''}
+        <div class="font-black text-base text-gray-800">${_esc(h.titulo || '')}${h.hora ? ' · ' + _esc(h.hora) : ''}</div>
+        ${nivel ? `<div class="text-sm text-gray-500 mt-0.5">Nivel ${_esc(nivel)}</div>` : ''}
       </div>
-      <span class="flex-shrink-0 w-5 h-5 rounded-full border-2 ${on ? 'border-yellow-400 bg-yellow-400' : 'border-white/40'} flex items-center justify-center text-[10px] text-gray-800 font-black">${on ? '✓' : ''}</span>
+      <span class="flex-shrink-0 w-6 h-6 rounded-full border-2 ${on ? 'border-yellow-400 bg-yellow-400' : 'border-gray-300'} flex items-center justify-center text-xs text-gray-800 font-black">${on ? '✓' : ''}</span>
     </button>`;
   }).join('');
 }
 function selectHorario(i) { _enrollSel = i; renderEnrollHorarios(); }
-function _enrollShowErr(msg) { const e = document.getElementById('enroll-err'); if (e) { e.textContent = msg; e.classList.remove('hidden'); } }
+
+// Popup de aviso — grande, claro y legible (también para personas mayores).
+function enrollPopup(msg, ok) {
+  let ov = document.getElementById('enroll-popup');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'enroll-popup';
+    ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,30,55,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px;';
+    ov.innerHTML = '<div style="background:#fff;border-radius:20px;max-width:380px;width:100%;padding:28px 24px;text-align:center;box-shadow:0 25px 60px rgba(0,0,0,.35);">'
+      + '<div id="enroll-popup-ico" style="font-size:2.6rem;margin-bottom:8px;">⚠️</div>'
+      + '<div id="enroll-popup-msg" style="font-size:1.05rem;line-height:1.5;color:#1f2937;font-weight:600;margin-bottom:20px;"></div>'
+      + '<button onclick="document.getElementById(\'enroll-popup\').style.display=\'none\'" style="width:100%;background:#006AA7;color:#fff;border:none;border-radius:12px;padding:13px;font-size:1rem;font-weight:800;cursor:pointer;font-family:inherit;">Entendido</button>'
+      + '</div>';
+    document.body.appendChild(ov);
+  }
+  document.getElementById('enroll-popup-ico').textContent = ok ? '✅' : '⚠️';
+  document.getElementById('enroll-popup-msg').textContent = msg;
+  ov.style.display = 'flex';
+}
+
+// Valida que el WhatsApp tenga formato internacional real (código de país + número).
+// No comprueba que exista en WhatsApp, pero sí descarta números falsos o incompletos.
+function _validWhatsApp(tel) {
+  const raw = (tel || '').trim();
+  const nospace = raw.replace(/\s/g, '');
+  // Código de país obligatorio: debe empezar con + o con 00.
+  const hasCC = nospace.startsWith('+') || nospace.startsWith('00');
+  if (!hasCC) return false;
+  let digits = raw.replace(/[^0-9]/g, '');
+  if (nospace.startsWith('00')) digits = digits.replace(/^00/, '');
+  // Número internacional real: entre 8 y 15 dígitos (estándar E.164).
+  return digits.length >= 8 && digits.length <= 15;
+}
+
 async function enrollSubmit() {
   const nombre = (document.getElementById('enroll-nombre') || {}).value || '';
   const email = (document.getElementById('enroll-email') || {}).value || '';
   const tel = (document.getElementById('enroll-tel') || {}).value || '';
-  const errEl = document.getElementById('enroll-err'); if (errEl) errEl.classList.add('hidden');
-  if (_enrollHorarios.length && _enrollSel < 0) { _enrollShowErr('Elige un horario para empezar.'); return; }
-  if (!nombre.trim()) { _enrollShowErr('Escribe tu nombre.'); return; }
-  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { _enrollShowErr('Escribe un correo válido.'); return; }
+  if (_enrollHorarios.length && _enrollSel < 0) { enrollPopup('Elige tu horario para continuar.'); return; }
+  if (nombre.trim().length < 2) { enrollPopup('Escribe tu nombre y apellido.'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { enrollPopup('Tu correo no parece válido. Revísalo, por ejemplo: nombre@correo.com'); return; }
+  if (!_validWhatsApp(tel)) { enrollPopup('Tu número de WhatsApp no es válido. Escríbelo con el código de tu país, por ejemplo: +46 70 123 45 67'); return; }
   const h = _enrollHorarios[_enrollSel] || {};
   const horarioTxt = [(h.titulo || '').trim(), (h.hora || '').trim()].filter(Boolean).join(' · ');
   const btn = document.getElementById('enroll-send');
-  if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+  if (btn) { btn.disabled = true; btn.textContent = 'Registrando…'; }
   const r = await adminOps('create_solicitud', {
     nombre: nombre.trim(), email: email.trim(), telefono: tel.trim(),
     horario: horarioTxt, nivel: (h.nivel || '').trim()
   });
-  if (btn) { btn.disabled = false; btn.textContent = 'Enviar →'; }
-  if (!r || r.error) { _enrollShowErr('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'); return; }
+  if (btn) { btn.disabled = false; btn.textContent = 'Registrarme →'; }
+  if (!r || r.error) { enrollPopup('No se pudo registrar. Revisa tu conexión e inténtalo de nuevo.'); return; }
   // Guardamos id + correo para amarrarlos al pago de Stripe (client_reference_id).
   _enrollSolId = r.id || '';
   _enrollEmail = email.trim();
-  // Éxito → revelar paso de pago
-  const form = document.getElementById('enroll-form'); if (form) form.classList.add('hidden');
-  const pay = document.getElementById('enroll-pay'); if (pay) { pay.classList.remove('hidden'); pay.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
-  try { _renderPlanSelection(); } catch (e) {}
+  // Éxito → mostrar confirmación y bajar a los precios.
+  const done = document.getElementById('enroll-done'); if (done) done.classList.remove('hidden');
+  if (btn) { btn.textContent = '✓ Registrado'; btn.style.background = '#16a34a'; btn.disabled = true; }
+  const precios = document.getElementById('membresia-precios');
+  if (precios) setTimeout(() => precios.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
 }
 
 // ── Landing /alumnos: precio mensual dinámico + reseñas reales ──
