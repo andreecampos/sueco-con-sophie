@@ -22568,6 +22568,7 @@ const AV2_NAV = [
     { id: 'usuarios', icon: '👥', label: 'Usuarios', sub: 'Alumnos, estado y progreso', on: true },
     { id: 'grupos', icon: '🗂️', label: 'Grupos', sub: 'Clases y cohortes', on: true },
     { id: 'cobros', icon: '💵', label: 'Cobros', sub: 'Pagos manuales / efectivo', on: true },
+    { id: 'ekonomi', icon: '💰', label: 'Ekonomi', sub: 'Ingresos y gastos', on: true },
     { id: 'productos', icon: '💳', label: 'Productos y planes', sub: 'Precios y suscripción', on: true }
   ] },
   { group: 'Plataforma', items: [
@@ -22635,6 +22636,7 @@ function av2Nav(section) {
   else if (section === 'usuarios') renderAv2Users();
   else if (section === 'grupos') renderAv2Grupos();
   else if (section === 'cobros') renderAv2Cobros();
+  else if (section === 'ekonomi') renderAv2Ekonomi();
   else if (section === 'productos') renderAv2Productos();
   else if (section === 'contenido') renderAv2Contenido();
   else if (section === 'resenas') renderAv2Resenas();
@@ -22642,6 +22644,127 @@ function av2Nav(section) {
   else if (section === 'ecosistema') renderAv2Ecosistema();
   else if (section === 'ajustes') renderAv2Ajustes();
 }
+
+// ═══════════════════════════════════════════════════════════
+//  EKONOMI (Finanzas) — caja chica manual de Sophie.
+//  Se guarda dentro de config.economy (sin tabla nueva ni deploy).
+// ═══════════════════════════════════════════════════════════
+const EKO_MESES = ['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+const EKO_NOM = {Jan:'januari',Feb:'februari',Mar:'mars',Apr:'april',Maj:'maj',Jun:'juni',Jul:'juli',Aug:'augusti',Sep:'september',Okt:'oktober',Nov:'november',Dec:'december'};
+let _eko = null, _ekoYear = String(new Date().getFullYear()), _ekoSel = null, _ekoType = 'Engång';
+function _ekoBlankYear(){ const o={}; EKO_MESES.forEach(k=>o[k]={ing:0,extra:[]}); return o; }
+function _ekoCap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function _ekoFmt(n){ const r=Math.round((+n||0)*100)/100; const dec=Math.abs(r-Math.round(r))>0.001; return r.toLocaleString('sv-SE',{minimumFractionDigits:dec?2:0,maximumFractionDigits:2}).replace(/ /g,' ')+' kr'; }
+async function _ekoLoad(){
+  let raw={}; try{ raw=await _av2RawConfig(); }catch(e){}
+  const e=(raw&&raw.economy)||{};
+  _eko={ goalMonth:+e.goalMonth||15000, goalYear:+e.goalYear||160000, recurring:Array.isArray(e.recurring)?e.recurring:[], years:(e.years&&typeof e.years==='object')?e.years:{} };
+  if(!_eko.years[_ekoYear]) _eko.years[_ekoYear]=_ekoBlankYear();
+  EKO_MESES.forEach(k=>{ if(!_eko.years[_ekoYear][k]) _eko.years[_ekoYear][k]={ing:0,extra:[]}; if(!Array.isArray(_eko.years[_ekoYear][k].extra)) _eko.years[_ekoYear][k].extra=[]; });
+}
+async function _ekoSave(){ try{ await _av2SaveRawConfig({ economy:_eko }); }catch(e){ try{ showToast('No se pudo guardar','error'); }catch(_){} } }
+function _ekoY(){ return _eko.years[_ekoYear]; }
+function _ekoRecM(){ return _eko.recurring.reduce((t,x)=>t+(+x.m||0),0); }
+function _ekoIng(k){ return +_ekoY()[k].ing||0; }
+function _ekoGas(k){ return _ekoRecM()+_ekoY()[k].extra.reduce((t,x)=>t+(+x.m||0),0); }
+function _ekoYearIng(){ return EKO_MESES.reduce((t,k)=>t+_ekoIng(k),0); }
+function _ekoProj(){ const r=EKO_MESES.filter(k=>_ekoIng(k)>0); if(!r.length) return 0; return r.reduce((t,k)=>t+_ekoIng(k),0)/r.length*12; }
+function _ekoPrevIng(k){ const py=_eko.years[String(+_ekoYear-1)]; return py&&py[k]?(+py[k].ing||0):0; }
+function _ekoPending(){ const prev=EKO_MESES[EKO_MESES.length-2]; return _ekoIng(prev)===0?prev:null; }
+function _ekoInjectStyle(){ if(document.getElementById('eko-style')) return; const s=document.createElement('style'); s.id='eko-style'; s.textContent=`
+  .eko-wrap{--blue:#006AA7;--blue2:#00335A;--yellow:#FECC02;--green:#16a34a;--red:#dc2626;--purple:#6d5efc;--gray:#64748b;--line:#e6e9ee}
+  .eko-acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .eko-btn{border:none;border-radius:11px;padding:11px 15px;font-weight:700;font-size:13.5px;cursor:pointer}
+  .eko-btn.ing{background:var(--green);color:#fff}.eko-btn.gas{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}.eko-btn.ai{background:var(--purple);color:#fff}.eko-btn.obj{background:#fff;color:var(--blue2);border:1.5px solid #cdd7e0}
+  .eko-card{background:#fff;border:1px solid var(--line);border-radius:16px}
+  .eko-remind{background:#fff7db;border:1px solid #f1dd8f;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .eko-remind .t{font-size:13.5px;color:#7a5e00;font-weight:600;flex:1}.eko-remind button{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer}
+  .eko-hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:18px;margin-bottom:16px;background:linear-gradient(135deg,#0b2a45,#00335A);color:#fff;border-radius:16px}
+  @media(max-width:560px){.eko-hero{grid-template-columns:1fr;text-align:center;justify-items:center}}
+  .eko-ring{position:relative;width:128px;height:128px}.eko-ring svg{transform:rotate(-90deg)}.eko-ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.eko-ring .pct{font-size:27px;font-weight:800}.eko-ring .ml{font-size:10px;color:#9cc3dd;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .eko-hero .ht{font-size:12px;color:#9cc3dd;font-weight:700;text-transform:uppercase;letter-spacing:.5px}.eko-hero .hn{font-size:28px;font-weight:800;margin:2px 0}.eko-hero .gl{font-size:13px;color:#cfe0ee;margin-top:6px}.eko-hero .gl a{color:var(--yellow);font-weight:700;cursor:pointer}
+  .eko-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .eko-kpi{padding:14px}.eko-kpi .l{font-size:12px;color:var(--gray);font-weight:600}.eko-kpi .n{font-size:20px;font-weight:800;margin-top:3px}.eko-kpi.i .n{color:var(--green)}.eko-kpi.g .n{color:var(--red)}.eko-kpi.nn .n{color:var(--blue2)}
+  @media(max-width:560px){.eko-kpis{grid-template-columns:1fr}.eko-kpi{display:flex;justify-content:space-between;align-items:center}.eko-kpi .n{margin-top:0}}
+  .eko-year{padding:16px;margin-bottom:16px}.eko-yr{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--gray);font-weight:600}.eko-yr b{color:var(--blue2);font-size:15px}
+  .eko-ybar{height:12px;background:#eef1f4;border-radius:999px;overflow:hidden;margin:9px 0 6px}.eko-ybar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#0bbfd6);border-radius:999px}
+  .eko-chartbox{padding:16px;margin-bottom:16px}.eko-chart{display:flex;align-items:flex-end;gap:6px;height:150px}
+  .eko-bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;cursor:pointer}.eko-col{width:100%;max-width:40px;background:#cfe0ee;border-radius:7px 7px 0 0;margin-top:auto;position:relative;transition:.12s}.eko-bar.sel .eko-col{background:linear-gradient(180deg,var(--blue),#0b86cf)}.eko-col.goal{background:linear-gradient(180deg,var(--green),#4ade80)}.eko-lb{font-size:11px;color:var(--gray);font-weight:700}.eko-bar.sel .eko-lb{color:var(--blue)}
+  .eko-tip{position:absolute;top:-26px;left:50%;transform:translateX(-50%);background:var(--blue2);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:.12s}.eko-bar:hover .eko-tip{opacity:1}
+  .eko-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.eko-cols{grid-template-columns:1fr}}
+  .eko-box{padding:16px}.eko-bh{font-size:14px;font-weight:800;margin:0 0 10px;color:var(--blue2);display:flex;justify-content:space-between;align-items:center}.eko-el{font-size:12px;color:var(--blue);font-weight:700;cursor:pointer}
+  .eko-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f3f6;font-size:14px}.eko-line:last-of-type{border-bottom:none}
+  .eko-tag{font-size:10px;font-weight:800;padding:2px 7px;border-radius:999px;margin-left:7px}.eko-tag.man{color:var(--purple);background:#eef0ff}.eko-tag.ar{color:#0e7490;background:#cffafe}.eko-tag.eng{color:#92710a;background:#fdf1cf}
+  .eko-amt{font-weight:800}.eko-x{color:#c3ccd6;cursor:pointer;font-size:13px;margin-left:8px}
+  .eko-empty{color:#9aa1ab;font-size:13px;padding:10px 0;text-align:center}.eko-empty a{color:var(--blue);font-weight:700;cursor:pointer}
+  .eko-tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:10px;border-top:2px solid var(--line);font-weight:800;font-size:15px}
+  .eko-net{display:flex;justify-content:space-between;align-items:center;background:#f1f8fc;border:1px solid #d6e9f4;border-radius:12px;padding:12px 16px;margin-top:14px;font-weight:800}.eko-net .big{font-size:20px;color:var(--blue2)}
+  .eko-cmp{font-size:12.5px;font-weight:700;margin:0 0 12px}.eko-up{color:var(--green)}.eko-down{color:var(--red)}
+  .eko-ov{display:none;position:fixed;inset:0;background:rgba(0,30,55,.5);z-index:60;align-items:center;justify-content:center;padding:16px}.eko-ov.on{display:flex}
+  .eko-modal{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:22px;max-height:90vh;overflow:auto}
+  .eko-modal h3{margin:0 0 4px;font-size:19px;color:var(--blue2)}.eko-mh{color:var(--gray);font-size:13px;margin:0 0 6px}
+  .eko-modal label{display:block;font-size:13px;font-weight:700;color:var(--blue2);margin:14px 0 6px}
+  .eko-modal input,.eko-modal select{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px;font-size:15px;font-family:inherit;outline:none;background:#fff}.eko-modal input:focus,.eko-modal select:focus{border-color:var(--blue)}
+  .eko-seg{display:flex;gap:8px}.eko-seg button{flex:1;border:2px solid var(--line);background:#fff;border-radius:11px;padding:11px 4px;font-weight:700;font-size:13px;cursor:pointer;color:var(--gray)}.eko-seg button.on{border-color:var(--blue);background:#f1f8fc;color:var(--blue)}
+  .eko-mrow{display:flex;gap:10px;margin-top:20px}.eko-mrow button{flex:1;border:none;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer}.eko-mrow .save{background:var(--blue);color:#fff}.eko-mrow .cancel{background:#eef1f4;color:var(--gray)}
+  .eko-msg{font-size:14px;color:#232347;line-height:1.5;padding:9px 0;border-bottom:1px solid #eef0f6}.eko-msg:last-of-type{border-bottom:none}
+  .eko-concl{background:#eef0ff;border:1px solid #d9ddff;border-radius:12px;padding:14px;margin-top:12px;font-size:14px;color:#2b2b57;line-height:1.5}.eko-concl b{color:#3d33c9}
+`; document.head.appendChild(s); }
+function _ekoInjectModals(){ if(document.getElementById('eko-modals')) return; const d=document.createElement('div'); d.id='eko-modals'; d.innerHTML=`
+  <div class="eko-ov" id="ekoMIng"><div class="eko-modal"><h3>Registrera intäkt</h3><p class="eko-mh">Skriv in hur mycket du fick den här månaden.</p><label>Månad</label><select id="eko-i-month"></select><label>Belopp (kr)</label><input id="eko-i-amount" type="number" inputmode="decimal" placeholder="t.ex. 12400"><div class="eko-mrow"><button class="cancel" onclick="ekoCloseM('ekoMIng')">Avbryt</button><button class="save" onclick="ekoSaveIng()">Spara</button></div></div></div>
+  <div class="eko-ov" id="ekoMGas"><div class="eko-modal"><h3>Registrera utgift</h3><p class="eko-mh">Lägg till en utgift i din kassabok.</p><label>Namn på utgiften</label><input id="eko-e-name" placeholder="t.ex. Metricool, Canva Pro, annonser"><label>Belopp (kr)</label><input id="eko-e-amount" type="number" inputmode="decimal" placeholder="t.ex. 220"><label>Typ</label><div class="eko-seg" id="eko-e-type"><button type="button" data-t="Engång" class="on" onclick="ekoPickType(this)">Engång</button><button type="button" data-t="Månad" onclick="ekoPickType(this)">Månadsvis</button><button type="button" data-t="År" onclick="ekoPickType(this)">Årsvis</button></div><div class="eko-mrow"><button class="cancel" onclick="ekoCloseM('ekoMGas')">Avbryt</button><button class="save" onclick="ekoSaveGas()">Spara</button></div></div></div>
+  <div class="eko-ov" id="ekoMObj"><div class="eko-modal"><h3>🎯 Mina mål</h3><p class="eko-mh">Bestäm hur mycket du vill tjäna.</p><label>Månadsmål (kr)</label><input id="eko-g-month" type="number" inputmode="numeric"><label>Årsmål (kr)</label><input id="eko-g-year" type="number" inputmode="numeric"><div class="eko-mrow"><button class="cancel" onclick="ekoCloseM('ekoMObj')">Avbryt</button><button class="save" onclick="ekoSaveObj()">Spara</button></div></div></div>
+  <div class="eko-ov" id="ekoMAI"><div class="eko-modal"><h3>🤖 Analys — <span id="eko-ai-mes" style="font-weight:800"></span></h3><div id="eko-ai-body" style="margin-top:8px"></div><div class="eko-mrow"><button class="save" onclick="ekoCloseM('ekoMAI')">Uppfattat</button></div></div></div>
+`; document.body.appendChild(d); }
+async function renderAv2Ekonomi(){
+  _ekoInjectStyle(); _ekoInjectModals();
+  const c=document.getElementById('av2-content'); if(!c) return;
+  if(!_eko){ c.innerHTML='<div class="text-center text-gray-400 text-sm py-10">Cargando…</div>'; await _ekoLoad(); }
+  if(!_ekoSel) _ekoSel=[...EKO_MESES].reverse().find(k=>_ekoIng(k)>0)||EKO_MESES[EKO_MESES.length-1];
+  _ekoRender();
+}
+function _ekoRender(){
+  const c=document.getElementById('av2-content'); if(!c||!_eko) return;
+  const sel=_ekoSel, ing=_ekoIng(sel), pct=Math.min(100,Math.round(ing/_eko.goalMonth*100));
+  const off=326.7*(1-Math.min(1,ing/_eko.goalMonth)); const rc=(ing>=_eko.goalMonth&&ing>0)?'#4ade80':'#FECC02';
+  const yi=_ekoYearIng(), ypct=Math.min(100,Math.round(yi/_eko.goalYear*100)), pend=_ekoPending();
+  const remind=pend?`<div class="eko-remind"><div class="t">📅 Glöm inte att registrera <b>${EKO_NOM[pend]}</b>. Kolla Stripe och skriv in beloppet här.</div><button onclick="ekoOpenIng('${pend}')">Registrera ${EKO_NOM[pend]}</button></div>`:'';
+  const max=Math.max(1,...EKO_MESES.map(_ekoIng));
+  const bars=EKO_MESES.map(k=>{const v=_ekoIng(k),h=Math.max(Math.round(v/max*100),3),g=v>=_eko.goalMonth&&v>0;return `<div class="eko-bar ${k===sel?'sel':''}" onclick="ekoSelMes('${k}')"><div class="eko-col ${g?'goal':''}" style="height:${h}%"><span class="eko-tip">${_ekoFmt(v)}</span></div><div class="eko-lb">${k}</div></div>`;}).join('');
+  const cur=ing, ly=_ekoPrevIng(sel); let cmp='';
+  if(cur>0&&ly>0){const dd=Math.round((cur-ly)/ly*100);cmp=dd>=0?`<span class="eko-up">▲ +${dd}% mot ${EKO_NOM[sel]} ${+_ekoYear-1}</span>`:`<span class="eko-down">▼ ${dd}% mot ${EKO_NOM[sel]} ${+_ekoYear-1}</span>`;}
+  else if(cur>0){cmp='<span class="eko-up">Ny registrering</span>';}
+  const ingHtml=cur>0?`<div class="eko-line"><span>Registrerad intäkt</span><span class="eko-amt">${_ekoFmt(cur)}</span></div>`:'<div class="eko-empty">Inte registrerat ännu. <a onclick="ekoOpenIng()">Registrera intäkt</a></div>';
+  let gas=_eko.recurring.map((x,i)=>`<div class="eko-line"><span>${x.c}<span class="eko-tag man">Månad</span></span><span><span class="eko-amt">${_ekoFmt(x.m)}</span><span class="eko-x" onclick="ekoDelRec(${i})">✕</span></span></div>`).join('');
+  gas+=_ekoY()[sel].extra.map((x,i)=>{const t=x.t==='År'?'<span class="eko-tag ar">År</span>':'<span class="eko-tag eng">Engång</span>';return `<div class="eko-line"><span>${x.c}${t}</span><span><span class="eko-amt">${_ekoFmt(x.m)}</span><span class="eko-x" onclick="ekoDelExtra(${i})">✕</span></span></div>`;}).join('');
+  if(!gas) gas='<div class="eko-empty">Inga utgifter.</div>';
+  c.innerHTML=`<div class="eko-wrap">
+    <div style="margin-bottom:6px"><div style="font-size:22px;font-weight:800;color:#00335A">Ekonomi</div><div style="color:#64748b;font-size:13px;margin-top:2px">Din kassabok: registrera dina intäkter och utgifter för hand. Ersätter inte den officiella bokföringen.</div></div>
+    <div class="eko-acts"><button class="eko-btn ing" onclick="ekoOpenIng()">➕ Registrera intäkt</button><button class="eko-btn gas" onclick="ekoOpenGas()">➕ Registrera utgift</button><button class="eko-btn ai" onclick="ekoOpenAI()">🤖 Analys</button><button class="eko-btn obj" onclick="ekoOpenObj()">🎯 Mål</button></div>
+    ${remind}
+    <div class="eko-hero"><div class="eko-ring"><svg viewBox="0 0 120 120" width="128" height="128"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/><circle cx="60" cy="60" r="52" fill="none" stroke="${rc}" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="${off}"/></svg><div class="mid"><div class="pct">${pct}%</div><div class="ml">av ditt mål</div></div></div><div><div class="ht">${_ekoCap(EKO_NOM[sel])} ${_ekoYear}</div><div class="hn">${_ekoFmt(ing)}</div><div class="gl">Månadsmål: <b>${_ekoFmt(_eko.goalMonth)}</b> · <a onclick="ekoOpenObj()">✏️ ändra</a></div></div></div>
+    <div class="eko-kpis"><div class="eko-kpi i eko-card"><div class="l">Intäkter denna månad</div><div class="n">${_ekoFmt(ing)}</div></div><div class="eko-kpi g eko-card"><div class="l">Utgifter denna månad</div><div class="n">${_ekoFmt(_ekoGas(sel))}</div></div><div class="eko-kpi nn eko-card"><div class="l">Vinst</div><div class="n">${_ekoFmt(ing-_ekoGas(sel))}</div></div></div>
+    <div class="eko-year eko-card"><div class="eko-yr"><span>🏆 Årsmål ${_ekoYear}</span><span><b>${_ekoFmt(yi)}</b> av ${_ekoFmt(_eko.goalYear)}</span></div><div class="eko-ybar"><i style="width:${ypct}%"></i></div><div class="eko-yr" style="font-size:12px"><span>${ypct}% av målet</span><span>Prognos vid årets slut: ${_ekoFmt(_ekoProj())}</span></div></div>
+    <div class="eko-chartbox eko-card"><div style="font-size:14px;font-weight:800;color:#00335A;margin-bottom:4px">📈 Intäkter per månad</div><div style="font-size:12px;color:#64748b;margin-bottom:14px">Tryck på en månad för att se och ändra beloppet. Grönt = du nådde ditt mål.</div><div class="eko-chart">${bars}</div></div>
+    <div><div style="font-size:16px;font-weight:800;color:#00335A;margin-bottom:4px">Detaljer – ${_ekoCap(EKO_NOM[sel])}</div><div class="eko-cmp">${cmp}</div>
+      <div class="eko-cols"><div class="eko-box eko-card"><div class="eko-bh"><span>💰 Månadens intäkt</span><span class="eko-el" onclick="ekoOpenIng()">✏️ Ändra</span></div>${ingHtml}<div class="eko-tot"><span>Totala intäkter</span><span>${_ekoFmt(cur)}</span></div></div>
+      <div class="eko-box eko-card"><div class="eko-bh"><span>🧾 Utgifter</span><span class="eko-el" onclick="ekoOpenGas()">➕ Lägg till</span></div>${gas}<div class="eko-tot"><span>Totala utgifter</span><span>${_ekoFmt(_ekoGas(sel))}</span></div></div></div>
+      <div class="eko-net"><span>Vinst i ${EKO_NOM[sel]}</span><span class="big">${_ekoFmt(cur-_ekoGas(sel))}</span></div></div>
+  </div>`;
+}
+function ekoSelMes(k){ _ekoSel=k; _ekoRender(); }
+function ekoCloseM(id){ const m=document.getElementById(id); if(m) m.classList.remove('on'); }
+function ekoOpenIng(month){ if(month) _ekoSel=month; const s=document.getElementById('eko-i-month'); s.innerHTML=EKO_MESES.map(k=>`<option value="${k}" ${k===_ekoSel?'selected':''}>${_ekoCap(EKO_NOM[k])} ${_ekoYear}</option>`).join(''); document.getElementById('eko-i-amount').value=_ekoIng(_ekoSel)||''; s.onchange=function(){document.getElementById('eko-i-amount').value=_ekoIng(s.value)||'';}; document.getElementById('ekoMIng').classList.add('on'); }
+async function ekoSaveIng(){ const k=document.getElementById('eko-i-month').value; const m=parseFloat((document.getElementById('eko-i-amount').value||'').replace(',','.')); if(isNaN(m)||m<0){ ekoCloseM('ekoMIng'); return; } _ekoY()[k].ing=Math.round(m*100)/100; _ekoSel=k; ekoCloseM('ekoMIng'); _ekoRender(); await _ekoSave(); }
+function ekoPickType(b){ _ekoType=b.dataset.t; b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on')); b.classList.add('on'); }
+function ekoOpenGas(){ document.getElementById('eko-e-name').value=''; document.getElementById('eko-e-amount').value=''; _ekoType='Engång'; document.querySelectorAll('#eko-e-type button').forEach(x=>x.classList.toggle('on',x.dataset.t==='Engång')); document.getElementById('ekoMGas').classList.add('on'); }
+async function ekoSaveGas(){ const c=(document.getElementById('eko-e-name').value||'').trim(); const m=parseFloat((document.getElementById('eko-e-amount').value||'').replace(',','.')); if(!c||!m||m<=0){ ekoCloseM('ekoMGas'); return; } if(_ekoType==='Månad') _eko.recurring.push({c:c,m:Math.round(m*100)/100}); else _ekoY()[_ekoSel].extra.push({c:c,m:Math.round(m*100)/100,t:_ekoType}); ekoCloseM('ekoMGas'); _ekoRender(); await _ekoSave(); }
+function ekoOpenObj(){ document.getElementById('eko-g-month').value=_eko.goalMonth; document.getElementById('eko-g-year').value=_eko.goalYear; document.getElementById('ekoMObj').classList.add('on'); }
+async function ekoSaveObj(){ _eko.goalMonth=parseInt(document.getElementById('eko-g-month').value)||_eko.goalMonth; _eko.goalYear=parseInt(document.getElementById('eko-g-year').value)||_eko.goalYear; ekoCloseM('ekoMObj'); _ekoRender(); await _ekoSave(); }
+async function ekoDelRec(i){ _eko.recurring.splice(i,1); _ekoRender(); await _ekoSave(); }
+async function ekoDelExtra(i){ _ekoY()[_ekoSel].extra.splice(i,1); _ekoRender(); await _ekoSave(); }
+function ekoOpenAI(){ const sel=_ekoSel,cur=_ekoIng(sel),ly=_ekoPrevIng(sel),pk=EKO_MESES[EKO_MESES.indexOf(sel)-1],prev=pk?_ekoIng(pk):0; document.getElementById('eko-ai-mes').textContent=_ekoCap(EKO_NOM[sel]); let msgs=[]; if(cur===0){ msgs.push('Registrera den här månaden för att se din analys.'); } else { msgs.push(cur>=_eko.goalMonth?'Du nådde ditt månadsmål! 🏆':'Du är '+Math.round(cur/_eko.goalMonth*100)+'% av ditt månadsmål.'); if(prev>0) msgs.push(cur>=prev?'Mer än förra månaden — fortsätt så! 📈':'Lite mindre än förra månaden.'); if(ly>0) msgs.push(cur>=ly?'Mer än samma månad förra året — riktigt bra! 🎉':'Lite mindre än samma månad förra året.'); msgs.push('Om du fortsätter i den här takten når du cirka <b>'+_ekoFmt(_ekoProj())+'</b> i slutet av året.'); } let concl; if(cur===0) concl='<b>Slutsats:</b> Registrera månaden så kan jag ge dig råd.'; else if(cur>=_eko.goalMonth&&(ly===0||cur>=ly)) concl='<b>Slutsats:</b> Du är på rätt väg! Fortsätt med samma rytm av lives och innehåll.'; else concl='<b>Slutsats:</b> Kör fler lives på TikTok och Instagram och följ upp dina leads. Lär dig mer i <b>Coach-akademin</b> för att öka din försäljning.'; document.getElementById('eko-ai-body').innerHTML=msgs.map(m=>'<div class="eko-msg">'+m+'</div>').join('')+'<div class="eko-concl">'+concl+'</div>'; document.getElementById('ekoMAI').classList.add('on'); }
+
 function av2Refresh() {
   _cachedStudents = null;
   av2Nav(_av2Section);
