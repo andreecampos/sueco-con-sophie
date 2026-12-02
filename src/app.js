@@ -4252,8 +4252,10 @@ function _ekoRecM(){ return _eko.recurring.reduce((t,x)=>t+(+x.m||0),0); }
 function _ekoIng(k){ return +_ekoY()[k].ing||0; }
 function _ekoGas(k){ return _ekoRecM()+_ekoY()[k].extra.reduce((t,x)=>t+(+x.m||0),0); }
 function _ekoYearIng(){ return EKO_MESES.reduce((t,k)=>t+_ekoIng(k),0); }
-function _ekoProj(){ const r=EKO_MESES.filter(k=>_ekoIng(k)>0); if(!r.length) return 0; return r.reduce((t,k)=>t+_ekoIng(k),0)/r.length*12; }
+function _ekoElapsed(){ const now=new Date(); const y=+_ekoYear; if(y<now.getFullYear()) return 12; if(y>now.getFullYear()) return 0; return now.getMonth()+1; }
+function _ekoProj(){ const yi=_ekoYearIng(); const rem=Math.max(0,12-_ekoElapsed()); if(rem===0) return yi; const r=EKO_MESES.filter(k=>_ekoIng(k)>0); if(!r.length) return yi; const avg=yi/r.length; return yi+avg*rem; }
 function _ekoPrevIng(k){ const py=_eko.years[String(+_ekoYear-1)]; return py&&py[k]?(+py[k].ing||0):0; }
+function _ekoYearIngFor(y){ const yy=_eko.years[String(y)]; if(!yy) return 0; return EKO_MESES.reduce((t,k)=>t+(yy[k]?(+yy[k].ing||0):0),0); }
 function _ekoPending(){ const prev=EKO_MESES[EKO_MESES.length-2]; return _ekoIng(prev)===0?prev:null; }
 function _ekoInjectStyle(){ if(document.getElementById('eko-style')) return; const s=document.createElement('style'); s.id='eko-style'; s.textContent=`
   .eko-wrap{--blue:#006AA7;--blue2:#00335A;--yellow:#FECC02;--green:#16a34a;--red:#dc2626;--purple:#6d5efc;--gray:#64748b;--line:#e6e9ee}
@@ -4347,7 +4349,26 @@ function ekoOpenObj(){ document.getElementById('eko-g-month').value=_eko.goalMon
 async function ekoSaveObj(){ _eko.goalMonth=parseInt(document.getElementById('eko-g-month').value)||_eko.goalMonth; _eko.goalYear=parseInt(document.getElementById('eko-g-year').value)||_eko.goalYear; ekoCloseM('ekoMObj'); _ekoRender(); await _ekoSave(); }
 async function ekoDelRec(i){ _eko.recurring.splice(i,1); _ekoRender(); await _ekoSave(); }
 async function ekoDelExtra(i){ _ekoY()[_ekoSel].extra.splice(i,1); _ekoRender(); await _ekoSave(); }
-function ekoOpenAI(){ const sel=_ekoSel,cur=_ekoIng(sel),ly=_ekoPrevIng(sel),pk=EKO_MESES[EKO_MESES.indexOf(sel)-1],prev=pk?_ekoIng(pk):0; document.getElementById('eko-ai-mes').textContent=_ekoCap(EKO_NOM[sel]); let msgs=[]; if(cur===0){ msgs.push('Registrera den här månaden för att se din analys.'); } else { msgs.push(cur>=_eko.goalMonth?'Du nådde ditt månadsmål! 🏆':'Du är '+Math.round(cur/_eko.goalMonth*100)+'% av ditt månadsmål.'); if(prev>0) msgs.push(cur>=prev?'Mer än förra månaden — fortsätt så! 📈':'Lite mindre än förra månaden.'); if(ly>0) msgs.push(cur>=ly?'Mer än samma månad förra året — riktigt bra! 🎉':'Lite mindre än samma månad förra året.'); msgs.push('Om du fortsätter i den här takten når du cirka <b>'+_ekoFmt(_ekoProj())+'</b> i slutet av året.'); } let concl; if(cur===0) concl='<b>Slutsats:</b> Registrera månaden så kan jag ge dig råd.'; else if(cur>=_eko.goalMonth&&(ly===0||cur>=ly)) concl='<b>Slutsats:</b> Du är på rätt väg! Fortsätt med samma rytm av lives och innehåll.'; else concl='<b>Slutsats:</b> Kör fler lives på TikTok och Instagram och följ upp dina leads. Lär dig mer i <b>Coach-akademin</b> för att öka din försäljning.'; document.getElementById('eko-ai-body').innerHTML=msgs.map(m=>'<div class="eko-msg">'+m+'</div>').join('')+'<div class="eko-concl">'+concl+'</div>'; document.getElementById('ekoMAI').classList.add('on'); }
+function ekoOpenAI(){ const sel=_ekoSel,cur=_ekoIng(sel),ly=_ekoPrevIng(sel),pk=EKO_MESES[EKO_MESES.indexOf(sel)-1],prev=pk?_ekoIng(pk):0;
+  const yi=_ekoYearIng(), lastTot=_ekoYearIngFor(+_ekoYear-1), rem=Math.max(0,12-_ekoElapsed()), reg=EKO_MESES.filter(k=>_ekoIng(k)>0).length;
+  document.getElementById('eko-ai-mes').textContent=_ekoCap(EKO_NOM[sel]);
+  let msgs=[];
+  if(cur===0){ msgs.push('Registrera <b>'+_ekoCap(EKO_NOM[sel])+'</b> för att se analysen för den månaden.'); }
+  else { msgs.push(cur>=_eko.goalMonth?'Du nådde ditt månadsmål i '+EKO_NOM[sel]+'! 🏆':'I '+EKO_NOM[sel]+' är du '+Math.round(cur/_eko.goalMonth*100)+'% av ditt månadsmål.'); if(prev>0) msgs.push(cur>=prev?'Mer än förra månaden — fortsätt så! 📈':'Lite mindre än förra månaden.'); if(ly>0) msgs.push(cur>=ly?'Mer än samma månad förra året — riktigt bra! 🎉':'Lite mindre än samma månad förra året.'); }
+  // Año en curso / cierre de año — basado en el tiempo real
+  if(reg>0){
+    if(rem<=0){ msgs.push('Året är slut. Du tjänade totalt <b>'+_ekoFmt(yi)+'</b> under '+_ekoYear+'.'); }
+    else { msgs.push('Hittills i år har du tjänat <b>'+_ekoFmt(yi)+'</b>. Med <b>'+rem+'</b> månad'+(rem===1?'':'er')+' kvar når du cirka <b>'+_ekoFmt(_ekoProj())+'</b> vid årets slut om du håller samma takt.'); }
+  }
+  // Comparación año contra año
+  if(lastTot>0){ msgs.push(yi>=lastTot?'Du har redan tjänat mer än hela '+(+_ekoYear-1)+' ('+_ekoFmt(lastTot)+') — otroligt! 🎉':'Förra året ('+(+_ekoYear-1)+') tjänade du <b>'+_ekoFmt(lastTot)+'</b>. I år: <b>'+_ekoFmt(yi)+'</b>.'); }
+  let concl;
+  if(reg===0) concl='<b>Slutsats:</b> Registrera minst en månad så kan jag ge dig råd.';
+  else if(lastTot>0 && yi<lastTot) concl='<b>Slutsats:</b> Du ligger under förra årets nivå. Kör fler lives på TikTok och Instagram och följ upp dina leads. Lär dig mer i <b>Coach-akademin</b> för att öka försäljningen.';
+  else if(lastTot>0 && yi>=lastTot) concl='<b>Slutsats:</b> Du slår redan förra året — fantastiskt! Fortsätt med samma rytm av lives och innehåll.';
+  else if(cur>=_eko.goalMonth) concl='<b>Slutsats:</b> Du är på rätt väg! Fortsätt med samma rytm av lives och innehåll.';
+  else concl='<b>Slutsats:</b> Kör fler lives på TikTok och Instagram och följ upp dina leads. Lär dig mer i <b>Coach-akademin</b> för att öka din försäljning.';
+  document.getElementById('eko-ai-body').innerHTML=msgs.map(m=>'<div class="eko-msg">'+m+'</div>').join('')+'<div class="eko-concl">'+concl+'</div>'; document.getElementById('ekoMAI').classList.add('on'); }
 
 function av2Refresh() {
   _cachedStudents = null;
