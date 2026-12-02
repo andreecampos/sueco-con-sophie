@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo — Panel Sueco con Sophie</title>
+<style>
+  :root{ --navy:#1f4e79; --ink:#111827; --gray:#6b7280; --line:#e5e7eb; --bg:#f7f8fa; --green:#16a34a; --greenbg:#dcfce7; --orange:#c2660a; --orangebg:#ffedd5; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px}
+  /* header */
+  .top{display:flex;align-items:center;gap:12px;padding:14px 4px;border-bottom:1px solid var(--line);margin-bottom:16px}
+  .logo{width:42px;height:42px;border-radius:12px;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  .top h1{font-size:17px;margin:0;font-weight:800}
+  .top p{margin:2px 0 0;font-size:12.5px;color:var(--gray)}
+  .bell{margin-left:auto;position:relative;font-size:20px}
+  .bell b{position:absolute;top:-6px;right:-8px;background:#ef4444;color:#fff;font-size:10px;min-width:16px;height:16px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 3px}
+  /* tabs nav */
+  .nav{display:flex;gap:8px;margin-bottom:18px}
+  .nav button{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;font-weight:700;font-size:14px;cursor:pointer;color:var(--gray)}
+  .nav button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  h2{font-size:20px;font-weight:800;margin:4px 2px 14px}
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+  .stat{padding:12px 14px}
+  .stat .l{font-size:12.5px;color:var(--gray)}
+  .stat .n{font-size:26px;font-weight:800;margin-top:2px}
+  /* filter chips */
+  .chips{display:flex;gap:8px;margin-bottom:14px}
+  .chips button{border:none;background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--gray);cursor:pointer}
+  .chips button.on{background:#eef1f4;color:var(--ink);border-color:#dfe3e8}
+  /* solicitud card */
+  .sol{padding:16px;margin-bottom:14px}
+  .sol .head{display:flex;align-items:flex-start;gap:12px}
+  .av{width:42px;height:42px;border-radius:50%;background:#eef1f4;color:#374151;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0}
+  .sol .name{font-weight:800;font-size:16px}
+  .sol .phone{color:var(--gray);font-size:13px;margin-top:1px}
+  .badge{margin-left:auto;font-size:12px;font-weight:700;padding:5px 11px;border-radius:999px;white-space:nowrap}
+  .b-paid{background:var(--greenbg);color:var(--green)}
+  .b-check{background:var(--orangebg);color:var(--orange)}
+  .sol .lvl{font-weight:800;margin:12px 0 2px}
+  .sol .meta{color:var(--gray);font-size:13.5px;line-height:1.5}
+  .btn{display:block;width:100%;text-align:center;border:1px solid var(--line);background:#fff;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px;color:var(--ink)}
+  .btn.dark{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .btn.green{background:var(--green);color:#fff;border-color:var(--green)}
+  .done{display:flex;align-items:center;gap:7px;color:var(--green);font-weight:700;font-size:14px;margin-top:12px}
+  .msgbox{background:#f7f8fa;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px}
+  .msgbox .t{font-size:12px;color:var(--gray);margin-bottom:4px;font-weight:600}
+  .msgbox .m{font-size:13.5px;line-height:1.5}
+  .hint{color:var(--gray);font-size:12.5px;text-align:center;margin-top:8px}
+  /* enlaces */
+  .link-row{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .link-row:last-child{border-bottom:none}
+  .link-row .ic{width:38px;height:38px;border-radius:10px;background:#e8f0e9;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+  .link-row .ln{font-weight:700;font-size:14.5px}
+  .link-row .lu{color:var(--gray);font-size:12.5px;word-break:break-all;margin-top:1px}
+  .link-row .acts{margin-left:auto;display:flex;gap:6px;flex-shrink:0}
+  .iconbtn{border:1px solid var(--line);background:#fff;border-radius:9px;width:36px;height:36px;font-size:15px;cursor:pointer}
+  .addbtn{margin:14px 0 4px;background:var(--ink);color:#fff;border:none;border-radius:12px;padding:13px;width:100%;font-weight:700;font-size:14px;cursor:pointer}
+  .foot{color:#9aa1ab;font-size:12px;text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">S</div>
+    <div><h1>Sueco con Sophie</h1><p>Panel de administración</p></div>
+    <div class="bell">🔔<b>2</b></div>
+  </div>
+
+  <div class="nav">
+    <button id="nav-sol" class="on" onclick="go('sol')">Solicitudes</button>
+    <button id="nav-link" onclick="go('link')">Enlaces</button>
+  </div>
+
+  <!-- SOLICITUDES -->
+  <div id="view-sol">
+    <h2>Solicitudes de inscripción</h2>
+    <div class="stats">
+      <div class="stat card"><div class="l">Pendientes</div><div class="n" id="st-pend">2</div></div>
+      <div class="stat card"><div class="l">Pagados</div><div class="n" id="st-paid">2</div></div>
+      <div class="stat card"><div class="l">Completados</div><div class="n" id="st-done">1</div></div>
+    </div>
+    <div class="chips">
+      <button class="on" onclick="filt('todas',this)">Todas</button>
+      <button onclick="filt('pend',this)">Pendientes</button>
+      <button onclick="filt('done',this)">Completadas</button>
+    </div>
+    <div id="sol-list"></div>
+    <div class="foot">Prototipo con alumnos ficticios. No realiza pagos ni envía mensajes reales.</div>
+  </div>
+
+  <!-- ENLACES -->
+  <div id="view-link" style="display:none">
+    <h2>Enlaces</h2>
+    <p style="color:#6b7280;font-size:13.5px;margin:0 0 14px">Guarda aquí los enlaces de los grupos de WhatsApp (o cualquier enlace con nombre). Los botones de "Agregar al WhatsApp" de las solicitudes usan estos enlaces automáticamente. Cuando crees un grupo nuevo, solo agrégalo aquí.</p>
+    <div class="card" id="link-list"></div>
+    <button class="addbtn" onclick="addLink()">➕ Agregar enlace</button>
+    <div class="foot">Editable: cambia el nombre o el enlace, o elimínalo cuando quieras.</div>
+  </div>
+</div>
+
+<script>
+// ── Datos de demostración ───────────────────────────────
+let sols = [
+  { id:1, name:'María García', ph:'+46 70 XXX XX XX', lvl:'Desde cero', hor:'Lun y jue · 18:30–19:30', pago:'4 000 kr', estado:'completada' },
+  { id:2, name:'Carlos Rodríguez', ph:'+46 73 XXX XX XX', lvl:'Intermedio', hor:'Lun y jue · 20:00–21:00', pago:'4 000 kr', estado:'agregado' },
+  { id:3, name:'Lucía Fernández', ph:'+46 76 XXX XX XX', lvl:'Desde cero', hor:'Lun y jue · 18:30–19:30', pago:'4 000 kr', estado:'porverificar' },
+  { id:4, name:'Diego Morales', ph:'+46 72 XXX XX XX', lvl:'Básico', hor:'Mar y jue · 19:00–20:00', pago:'4 000 kr', estado:'pagado' },
+];
+let links = [
+  { id:1, name:'Grupo Vamos svenska 1', url:'https://chat.whatsapp.com/XXXXXXXX1' },
+  { id:2, name:'Grupo Vamos svenska 2', url:'https://chat.whatsapp.com/XXXXXXXX2' },
+];
+let curFilt = 'todas';
+
+function initials(n){ return n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase(); }
+
+function go(v){
+  document.getElementById('view-sol').style.display = v==='sol'?'block':'none';
+  document.getElementById('view-link').style.display = v==='link'?'block':'none';
+  document.getElementById('nav-sol').className = v==='sol'?'on':'';
+  document.getElementById('nav-link').className = v==='link'?'on':'';
+}
+function filt(f,el){ curFilt=f; document.querySelectorAll('.chips button').forEach(b=>b.className=''); el.className='on'; renderSols(); }
+
+function renderSols(){
+  const box = document.getElementById('sol-list');
+  let list = sols.filter(s=>{
+    if(curFilt==='pend') return s.estado==='porverificar' || s.estado==='pagado';
+    if(curFilt==='done') return s.estado==='completada';
+    return true;
+  });
+  box.innerHTML = list.map(cardHTML).join('') || '<div class="hint">No hay solicitudes en este filtro.</div>';
+  // contadores
+  document.getElementById('st-pend').textContent = sols.filter(s=>s.estado==='porverificar'||s.estado==='pagado').length;
+  document.getElementById('st-paid').textContent = sols.filter(s=>s.estado!=='porverificar').length;
+  document.getElementById('st-done').textContent = sols.filter(s=>s.estado==='completada').length;
+}
+
+function cardHTML(s){
+  let badge = s.estado==='porverificar'
+    ? '<span class="badge b-check">Por verificar</span>'
+    : '<span class="badge b-paid">Pagado</span>';
+  let actions = '';
+  if(s.estado==='porverificar'){
+    actions = '<button class="btn" onclick="verificar('+s.id+')">Verificar pago en Stripe</button>'
+            + '<div class="hint">En la app real se consulta Stripe directamente.</div>'
+            + '<button class="btn dark" onclick="simular('+s.id+')">Simular pago verificado</button>';
+  } else if(s.estado==='pagado'){
+    actions = '<button class="btn dark" onclick="addWA('+s.id+')">👤 Agregar alumno al WhatsApp</button>'
+            + '<button class="btn" onclick="confirmAdd('+s.id+')">✓ Alumno ya agregado</button>';
+  } else if(s.estado==='agregado'){
+    actions = '<div class="done">✓ Alumno agregado al grupo</div>'
+            + '<div class="msgbox"><div class="t">Mensaje de bienvenida</div><div class="m">¡Hola, '+s.name.split(' ')[0]+'! Soy Sophie. 😊 ¡Te doy la bienvenida a Sueco con Sophie! Ya te he agregado al grupo de WhatsApp de tu curso. ¡Nos vemos en clase! 🇸🇪</div></div>'
+            + '<button class="btn dark" onclick="sendMsg('+s.id+')">➤ Abrir mensaje de bienvenida</button>'
+            + '<button class="btn" onclick="complete('+s.id+')">Marcar como completado</button>';
+  } else if(s.estado==='completada'){
+    actions = '<div class="done">✓ Inscripción completada</div>';
+  }
+  return '<div class="sol card"><div class="head">'
+    + '<div class="av">'+initials(s.name)+'</div>'
+    + '<div><div class="name">'+s.name+'</div><div class="phone">'+s.ph+'</div></div>'
+    + badge + '</div>'
+    + '<div class="lvl">'+s.lvl+'</div>'
+    + '<div class="meta">'+s.hor+'<br>Pago: '+s.pago+'</div>'
+    + actions + '</div>';
+}
+function setEstado(id,e){ const s=sols.find(x=>x.id===id); if(s){ s.estado=e; renderSols(); } }
+function verificar(id){ alert('Demo: aquí se consultaría el pago real en Stripe.'); }
+function simular(id){ setEstado(id,'pagado'); }
+function addWA(id){ const s=sols.find(x=>x.id===id); alert('Demo: abre WhatsApp con '+s.ph+'. Tú lo agregas al grupo manualmente.'); }
+function confirmAdd(id){ setEstado(id,'agregado'); }
+function sendMsg(id){ alert('Demo: abre el chat del alumno con el mensaje de bienvenida listo para enviar.'); }
+function complete(id){ setEstado(id,'completada'); }
+
+// ── Enlaces ─────────────────────────────────────────────
+function renderLinks(){
+  const box = document.getElementById('link-list');
+  box.innerHTML = links.map(l =>
+    '<div class="link-row"><div class="ic">💬</div>'
+    + '<div style="min-width:0"><div class="ln">'+l.name+'</div><div class="lu">'+l.url+'</div></div>'
+    + '<div class="acts"><button class="iconbtn" title="Editar" onclick="editLink('+l.id+')">✏️</button>'
+    + '<button class="iconbtn" title="Eliminar" onclick="delLink('+l.id+')">🗑️</button></div></div>'
+  ).join('') || '<div style="padding:18px;text-align:center;color:#9aa1ab;font-size:13px">Aún no hay enlaces. Agrega el primero abajo.</div>';
+}
+function addLink(){
+  const name = prompt('Nombre del enlace (ej. Grupo Vamos svenska 3):'); if(!name) return;
+  const url = prompt('Pega el enlace:'); if(!url) return;
+  links.push({ id:Date.now(), name:name, url:url }); renderLinks();
+}
+function editLink(id){
+  const l = links.find(x=>x.id===id); if(!l) return;
+  const name = prompt('Nombre del enlace:', l.name); if(name===null) return;
+  const url = prompt('Enlace:', l.url); if(url===null) return;
+  l.name=name; l.url=url; renderLinks();
+}
+function delLink(id){ if(confirm('¿Eliminar este enlace?')){ links = links.filter(x=>x.id!==id); renderLinks(); } }
+
+renderSols(); renderLinks();
+</script>
+</body>
+</html>
