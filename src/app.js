@@ -4428,10 +4428,19 @@ async function horPublish(){
 //  SOLICITUDES — alumnos que se inscriben desde la web.
 //  Se leen/gestionan vía admin-ops (tabla solicitudes).
 // ═══════════════════════════════════════════════════════════
-let _sol = [], _solFilter = 'pagados';
+let _sol = [], _solFilter = 'poragregar';
 const _SOL_EST = { nueva:{t:'Nueva',c:'bg-blue-100 text-blue-700'}, contactado:{t:'Contactado',c:'bg-amber-100 text-amber-700'}, agregado:{t:'Agregado',c:'bg-green-100 text-green-700'} };
 function _esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
-function _solWa(tel){ const d=(tel||'').replace(/[^0-9]/g,''); return d ? 'https://wa.me/'+d : ''; }
+// Enlace de WhatsApp con mensaje de bienvenida predefinido (nombre + horario).
+function _solWaLink(s){
+  const d=(s.telefono||'').replace(/[^0-9]/g,''); if(!d) return '';
+  const first=((s.nombre||'').trim().split(/\s+/)[0])||'';
+  const hor=(s.horario||'').trim();
+  let msg='Hola '+first+' 👋 ¡Bienvenido/a a Sueco con Sophie! Soy Sophie 😊 Te escribo para darte la bienvenida y agregarte al grupo de tu horario';
+  if(hor) msg+=' ('+hor+')';
+  msg+='. ¡Qué alegría tenerte con nosotros! 🇸🇪';
+  return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg);
+}
 function _solDate(s){ try{ return new Date(s).toLocaleDateString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
 async function renderAv2Solicitudes(){
   const c = document.getElementById('av2-content'); if (!c) return;
@@ -4443,15 +4452,19 @@ async function renderAv2Solicitudes(){
 }
 function _solPaint(){
   const c = document.getElementById('av2-content'); if (!c) return;
-  const nPag = _sol.filter(s=>s.pagado).length, nPend = _sol.length - nPag;
-  const counts = { pagados:nPag, pendientes:nPend, todas:_sol.length };
+  // Por agregar = pagó y todavía NO está en el grupo (lo que Sophie debe atender).
+  const nPorAgregar = _sol.filter(s=>s.pagado && s.estado!=='agregado').length;
+  const nAgregados = _sol.filter(s=>s.estado==='agregado').length;
+  const nPend = _sol.filter(s=>!s.pagado).length;
+  const counts = { poragregar:nPorAgregar, agregados:nAgregados, pendientes:nPend, todas:_sol.length };
   const chip = (id,label) => `<button onclick="solFilter('${id}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${_solFilter===id?'bg-swe-blue text-white':'bg-gray-100 text-gray-500'}">${label} ${counts[id]||0}</button>`;
   let list = _sol.slice();
-  if (_solFilter==='pagados') list = list.filter(s=>s.pagado);
+  if (_solFilter==='poragregar') list = list.filter(s=>s.pagado && s.estado!=='agregado');
+  else if (_solFilter==='agregados') list = list.filter(s=>s.estado==='agregado');
   else if (_solFilter==='pendientes') list = list.filter(s=>!s.pagado);
   const cards = list.map(s => {
     const est = _SOL_EST[s.estado] || _SOL_EST.nueva;
-    const wa = _solWa(s.telefono);
+    const wa = _solWaLink(s);
     const pay = s.pagado
       ? '<span class="text-[10px] font-black px-2 py-1 rounded-full bg-green-100 text-green-700">Pagó ✓</span>'
       : '<span class="text-[10px] font-black px-2 py-1 rounded-full bg-gray-100 text-gray-400">Sin pago aún</span>';
@@ -4479,11 +4492,11 @@ function _solPaint(){
       </div>
     </div>`;
   }).join('');
-  const emptyMsg = _solFilter==='pagados'
-    ? 'Aún no hay solicitudes con pago confirmado. Cuando alguien paga en Stripe, su solicitud se marca aquí automáticamente.'
-    : 'No hay solicitudes en esta vista.';
-  c.innerHTML = _av2Head('Solicitudes', 'Alumnos que se inscribieron desde la web. «Pagó ✓» = Stripe confirmó el pago de esa solicitud.') + `
-    <div class="flex flex-wrap gap-2 mb-4">${chip('pagados','Pagaron')}${chip('pendientes','Sin pagar')}${chip('todas','Todas')}</div>
+  const emptyMsg = _solFilter==='poragregar'
+    ? '🎉 ¡Todo al día! No hay alumnos pendientes de agregar al grupo. Cuando alguien pague, aparecerá aquí.'
+    : (_solFilter==='agregados' ? 'Aún no has agregado a nadie al grupo. Los que marques «Agregado» aparecerán aquí.' : 'No hay solicitudes en esta vista.');
+  c.innerHTML = _av2Head('Solicitudes', 'Pagó ✓ = Stripe confirmó el pago. Cuando lo agregas al grupo, pasa a «Agregados» y se limpia esta lista.') + `
+    <div class="flex flex-wrap gap-2 mb-4">${chip('poragregar','Por agregar')}${chip('agregados','Agregados')}${chip('pendientes','Sin pagar')}${chip('todas','Todas')}</div>
     ${list.length ? cards : `<div class="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center text-gray-400 text-sm">${emptyMsg}</div>`}`;
 }
 function solFilter(f){ _solFilter=f; _solPaint(); }
