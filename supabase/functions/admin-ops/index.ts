@@ -311,28 +311,23 @@ Deno.serve(async (req) => {
         if (!nombre || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
           return new Response(JSON.stringify({ error: 'Datos inválidos' }), { status: 400, headers: corsHeaders })
         }
-        const { error } = await sb.from('solicitudes').insert({
-          nombre, email, telefono, horario, nivel, plan, estado: 'nueva'
-        })
+        const { data: ins, error } = await sb.from('solicitudes').insert({
+          nombre, email, telefono, horario, nivel, plan,
+          estado: 'nueva', estado_pago: 'pendiente'
+        }).select('id').single()
         if (error) throw error
-        return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
+        // Devolvemos el id para amarrarlo al pago de Stripe (client_reference_id).
+        return new Response(JSON.stringify({ ok: true, id: ins?.id }), { headers: corsHeaders })
       }
 
       case 'list_solicitudes': {
         const { data: solicitudes, error } = await sb
           .from('solicitudes').select('*').order('created_at', { ascending: false })
         if (error) throw error
-        // Cruce con alumnos reales (los crea el webhook de Stripe al pagar):
-        // si el correo de la solicitud ya existe como alumno → pagó ✓.
-        const { data: studs } = await sb.from('students').select('email, active, status')
-        const paidEmails = new Set(
-          (studs || [])
-            .filter((s: any) => s.active || s.status === 'active')
-            .map((s: any) => (s.email || '').toLowerCase().trim())
-        )
+        // El pago lo confirma el webhook de Stripe sobre ESA solicitud (estado_pago).
         const withPaid = (solicitudes || []).map((s: any) => ({
           ...s,
-          pagado: paidEmails.has((s.email || '').toLowerCase().trim())
+          pagado: s.estado_pago === 'pagado'
         }))
         return new Response(JSON.stringify({ solicitudes: withPaid }), { headers: corsHeaders })
       }

@@ -275,6 +275,23 @@ Deno.serve(async (req) => {
         console.error('Correo no enviado (no crítico):', (mailErr as any)?.message)
       }
 
+      // 4. Marcar la SOLICITUD como pagada (si vino amarrada con client_reference_id).
+      //    No es crítico para el acceso; solo alimenta el panel "Solicitudes" de Sophie.
+      try {
+        const solId = (session.client_reference_id || '').trim()
+        if (solId) {
+          const { error: solErr } = await sb.from('solicitudes').update({
+            estado_pago: 'pagado',
+            paid_at: new Date().toISOString(),
+            stripe_customer: typeof session.customer === 'string' ? session.customer : null,
+          }).eq('id', solId)
+          if (solErr) console.error('No se pudo marcar la solicitud pagada (no crítico):', solErr.message)
+          else console.log('Solicitud marcada como pagada:', solId)
+        }
+      } catch (solCatch) {
+        console.error('Error marcando solicitud (no crítico):', (solCatch as any)?.message)
+      }
+
       return new Response(JSON.stringify({ ok: true, email }), { status: 200 })
     }
 

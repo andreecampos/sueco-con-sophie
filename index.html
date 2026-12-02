@@ -21273,7 +21273,7 @@ function _renderPlanSelection() {
 async function startCheckout() {
   if (_selectedPlan === '1m') { openEnrollLink(); return; }
   // 3 meses
-  if (ENROLL_LINK_3M) { window.open(ENROLL_LINK_3M, '_blank'); }
+  if (ENROLL_LINK_3M) { window.open(_stripeUrlWith(ENROLL_LINK_3M), '_blank'); }
   else { showToast('El plan de 3 meses estará disponible en breve. Escríbenos por WhatsApp. 🙂', 'info'); }
 }
 // Compatibilidad: cualquier CTA antiguo lleva a la sección de precios
@@ -21283,6 +21283,19 @@ function closeStartModal() {}
 // ── Inscripción: horarios dinámicos + formulario → solicitud → pago ──
 let _enrollHorarios = [];
 let _enrollSel = -1;
+let _enrollSolId = '';   // id de la solicitud creada (se amarra al pago de Stripe)
+let _enrollEmail = '';   // correo del alumno (prellenado en Stripe)
+// Añade client_reference_id + correo al link de pago para que el webhook
+// marque ESA solicitud como pagada (en vez de adivinar por correo).
+function _stripeUrlWith(url) {
+  if (!url) return url;
+  try {
+    const u = new URL(url);
+    if (_enrollSolId) u.searchParams.set('client_reference_id', _enrollSolId);
+    if (_enrollEmail) u.searchParams.set('prefilled_email', _enrollEmail);
+    return u.toString();
+  } catch (e) { return url; }
+}
 async function renderEnrollHorarios() {
   const box = document.getElementById('enroll-horarios');
   if (!box) return;
@@ -21330,6 +21343,9 @@ async function enrollSubmit() {
   });
   if (btn) { btn.disabled = false; btn.textContent = 'Enviar →'; }
   if (!r || r.error) { _enrollShowErr('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'); return; }
+  // Guardamos id + correo para amarrarlos al pago de Stripe (client_reference_id).
+  _enrollSolId = r.id || '';
+  _enrollEmail = email.trim();
   // Éxito → revelar paso de pago
   const form = document.getElementById('enroll-form'); if (form) form.classList.add('hidden');
   const pay = document.getElementById('enroll-pay'); if (pay) { pay.classList.remove('hidden'); pay.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
@@ -22866,9 +22882,9 @@ function _solPaint(){
     </div>`;
   }).join('');
   const emptyMsg = _solFilter==='pagados'
-    ? 'Aún no hay solicitudes con pago confirmado. Las que pagaron aparecen aquí automáticamente (se cruzan con los alumnos de Stripe).'
+    ? 'Aún no hay solicitudes con pago confirmado. Cuando alguien paga en Stripe, su solicitud se marca aquí automáticamente.'
     : 'No hay solicitudes en esta vista.';
-  c.innerHTML = _av2Head('Solicitudes', 'Alumnos que se inscribieron desde la web. «Pagó ✓» = su correo ya existe como alumno (pago confirmado por Stripe).') + `
+  c.innerHTML = _av2Head('Solicitudes', 'Alumnos que se inscribieron desde la web. «Pagó ✓» = Stripe confirmó el pago de esa solicitud.') + `
     <div class="flex flex-wrap gap-2 mb-4">${chip('pagados','Pagaron')}${chip('pendientes','Sin pagar')}${chip('todas','Todas')}</div>
     ${list.length ? cards : `<div class="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center text-gray-400 text-sm">${emptyMsg}</div>`}`;
 }
@@ -24593,7 +24609,7 @@ async function openEnrollLink() {
   const cfg = _stripeConfigCache || await getStripeConfig();
   if (cfg.link) {
     // Abre el pago en una NUEVA pestaña (igual que el plan de 3 meses)
-    window.open(cfg.link, '_blank');
+    window.open(_stripeUrlWith(cfg.link), '_blank');
   } else {
     showToast('El link de pago aún no está configurado. Avisa a tu profesora.', 'info');
   }
