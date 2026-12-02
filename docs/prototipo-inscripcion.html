@@ -8,7 +8,7 @@
   :root{
     --blue:#006AA7; --blue2:#00335A; --navy:#003f6b; --yellow:#FECC02; --yellow2:#e9ba00;
     --ink:#0f1b25; --gray:#64748b; --line:#e6e9ee; --bg:#eef3f7; --wa:#25D366; --wa2:#1ebe5a;
-    --teal:#0e7490; --tealbg:#cffafe;
+    --teal:#0e7490; --tealbg:#cffafe; --green:#16a34a; --greenbg:#dcfce7;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -18,7 +18,6 @@
   .top h1{margin:0;font-size:22px;font-weight:800}
   .top p{margin:6px 0 0;font-size:13.5px;color:#cfe0ee}
   .accent{height:4px;background:var(--yellow)}
-  /* mini guía de pasos */
   .guide{display:flex;justify-content:center;gap:8px;background:#fff;border-bottom:1px solid var(--line);padding:12px;font-size:12.5px;color:var(--gray);font-weight:600;flex-wrap:wrap}
   .guide b{color:var(--blue2)}
   .inner{padding:18px 16px}
@@ -46,24 +45,30 @@
   .wa-field{display:flex;gap:8px}
   .wa-field .cc{flex:0 0 94px}
   .field{margin-bottom:12px}
-  .pay{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 16px;margin-top:6px;box-shadow:0 4px 18px rgba(0,51,90,.06)}
-  .pay .sum{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}
-  .pay .sum .lbl{font-size:14px;color:var(--gray)}
-  .pay .sum .amt{font-size:28px;font-weight:800;color:var(--blue2)}
-  .pay .sub{font-size:12.5px;color:var(--gray);margin-bottom:14px}
-  .cta{width:100%;background:var(--yellow);color:var(--blue2);border:none;border-radius:14px;padding:17px;font-weight:800;font-size:17px;cursor:pointer}
-  .cta:hover{background:var(--yellow2)}
-  .secure{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--gray);margin-top:11px}
+  /* planes */
+  .plan{position:relative;background:#fff;border:2px solid var(--line);border-radius:16px;padding:18px 16px;margin-bottom:14px}
+  .plan.pop{border-color:var(--yellow)}
+  .plan .top-badge{position:absolute;top:-11px;left:16px;background:var(--yellow);color:var(--blue2);font-size:11px;font-weight:800;padding:4px 11px;border-radius:999px}
+  .plan .k{font-size:11.5px;font-weight:800;letter-spacing:.5px;color:var(--gray);text-transform:uppercase}
+  .plan .h{font-size:20px;font-weight:800;color:var(--blue2);margin:3px 0 0;display:flex;align-items:center;gap:8px}
+  .save{font-size:11px;font-weight:800;color:var(--green);background:var(--greenbg);padding:3px 8px;border-radius:999px}
+  .plan .d{font-size:13px;color:var(--gray);line-height:1.5;margin:8px 0 12px}
+  .plan .price{font-size:30px;font-weight:800;color:var(--blue);margin-bottom:12px}
+  .plan .price.navy{color:var(--blue2)}
+  .plan .price small{font-size:14px;color:var(--gray);font-weight:600}
+  .planbtn{width:100%;border:none;border-radius:13px;padding:15px;font-weight:800;font-size:15.5px;cursor:pointer}
+  .planbtn.y{background:var(--yellow);color:var(--blue2)} .planbtn.y:hover{background:var(--yellow2)}
+  .planbtn.n{background:var(--blue2);color:#fff} .planbtn.n:hover{background:#002742}
+  .secure{display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--gray);margin-top:6px}
   .foot{color:#9aa1ab;font-size:12px;text-align:center;margin-top:18px;line-height:1.5}
-  /* pantalla de bienvenida */
+  /* bienvenida */
   #done{display:none;padding:30px 18px;text-align:center}
   #done .big{width:72px;height:72px;border-radius:50%;background:#dcfce7;color:#16a34a;font-size:38px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
   #done h2{font-size:23px;margin:0 0 6px;color:var(--blue2)}
   #done .lead{color:var(--gray);font-size:14px;margin:0 0 22px}
   .nextcard{text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:13px;align-items:flex-start;margin-bottom:12px}
   .nextcard .ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
-  .ic-mail{background:#e7f0f6}
-  .ic-wa{background:#dcf7e3}
+  .ic-mail{background:#e7f0f6} .ic-wa{background:#dcf7e3}
   .nextcard .nt{font-weight:800;font-size:15px;color:var(--blue2)}
   .nextcard .nd{font-size:13px;color:var(--gray);margin-top:3px;line-height:1.5}
   .wabtn{width:100%;background:var(--wa);color:#fff;border:none;border-radius:14px;padding:15px;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -78,12 +83,11 @@
     <p>Elige tu horario, llena tus datos y empieza 🇸🇪</p>
   </div>
   <div class="accent"></div>
-  <div class="guide">1. <b>Horario</b> &nbsp;·&nbsp; 2. <b>Tus datos</b> &nbsp;·&nbsp; 3. <b>Empezar</b></div>
+  <div class="guide">1. <b>Horario</b> &nbsp;·&nbsp; 2. <b>Tus datos</b> &nbsp;·&nbsp; 3. <b>Elige tu plan</b></div>
 
-  <!-- FORMULARIO -->
   <div id="form" class="inner">
 
-    <!-- 1. HORARIO (incluye el nivel) -->
+    <!-- 1. HORARIO -->
     <div class="sec">
       <div class="step"><div class="num">1</div><h2>Elige tu horario</h2></div>
       <div class="opts" id="horarios">
@@ -96,7 +100,7 @@
           <div><div class="ti">Domingos · 16:30–17:30 <span class="pill p-bas">Básico</span></div><div class="su">Hora de Suecia</div></div>
         </div>
       </div>
-      <div class="note">🌱 <b>¿Empiezas desde cero?</b> ¡No te asustes, no necesitas saber nada! En la plataforma tienes una sección de <b>videos "Desde cero"</b> con clases grabadas. Las ves a tu ritmo y, cuando termines, ya estarás listo/a para el grupo <b>Básico</b>. 😊</div>
+      <div class="note">🌱 <b>¿Empiezas desde cero?</b> ¡No te asustes, no necesitas saber nada! En la plataforma tienes una sección de <b>videos "Desde cero"</b> grabados. Los ves a tu ritmo y, al terminar, ya estás listo/a para el grupo <b>Básico</b>. 😊</div>
     </div>
 
     <!-- 2. DATOS -->
@@ -112,37 +116,48 @@
       </div>
     </div>
 
-    <!-- 3. EMPEZAR -->
+    <!-- 3. PLAN -->
     <div class="sec">
-      <div class="step"><div class="num">3</div><h2>Empezar</h2></div>
-      <div class="pay">
-        <div class="sum"><span class="lbl">Total</span><span class="amt">399 kr<span style="font-size:14px;color:var(--gray);font-weight:600"> /mes</span></span></div>
-        <div class="sub">Acceso a la plataforma + tu grupo de clase en vivo · cancela cuando quieras</div>
-        <button class="cta" onclick="empezar()">Empezar ahora →</button>
-        <div class="secure">🔒 Pago seguro · recibes tu acceso por correo al instante</div>
+      <div class="step"><div class="num">3</div><h2>Elige tu plan y empieza</h2></div>
+
+      <div class="plan pop">
+        <div class="top-badge">MÁS POPULAR</div>
+        <div class="k">Plan trimestral</div>
+        <div class="h">3 meses <span class="save">AHORRA 10%</span></div>
+        <div class="d">Comprométete con tu progreso y avanza sin interrupciones. Pagas <b>1 071 kr cada 3 meses</b> y te ahorras 126 kr.</div>
+        <div class="price">357 <small>kr/mes</small></div>
+        <button class="planbtn y" onclick="empezar('3 meses')">Empezar ahora →</button>
       </div>
+
+      <div class="plan">
+        <div class="k">Plan mensual</div>
+        <div class="h">Mensual</div>
+        <div class="d">Máxima flexibilidad para empezar sin compromiso. <b>Cancelas cuando quieras</b>, sin permanencia.</div>
+        <div class="price navy">399 <small>kr/mes</small></div>
+        <button class="planbtn n" onclick="empezar('Mensual')">Elegir mensual →</button>
+      </div>
+
+      <div class="secure">🔒 Pago seguro con Stripe · recibes tu acceso por correo al instante</div>
     </div>
 
     <div class="foot">Prototipo — no realiza pagos reales.</div>
   </div>
 
-  <!-- PANTALLA DE BIENVENIDA (después de pagar) -->
+  <!-- BIENVENIDA -->
   <div id="done">
     <div class="big">🎉</div>
     <h2>¡Bienvenido/a a Sueco con Sophie!</h2>
     <p class="lead">Tu inscripción está lista. Estos son tus dos siguientes pasos:</p>
-
     <div class="nextcard">
       <div class="ic ic-mail">📧</div>
       <div><div class="nt">1. Revisa tu correo</div><div class="nd">Te acabamos de enviar tu acceso a la plataforma. Entra <b>ya</b> y empieza a estudiar — ¡no tienes que esperar!</div></div>
     </div>
     <div class="nextcard">
       <div class="ic ic-wa">💬</div>
-      <div><div class="nt">2. Sophie te contactará por WhatsApp</div><div class="nd">Para confirmar tu acceso al <b>grupo de tu horario</b>. Cualquier duda, escríbenos — estamos para ayudarte.</div></div>
+      <div><div class="nt">2. En breve te agregamos al grupo de WhatsApp</div><div class="nd">Sophie te contactará para confirmar tu acceso al <b>grupo de tu horario</b>. Cualquier duda, escríbenos.</div></div>
     </div>
-
     <button class="wabtn" onclick="alert('Demo: abre el WhatsApp de Sueco con Sophie.')">💬 Escríbenos por WhatsApp</button>
-    <div class="foot">Prototipo — demostración de la pantalla de confirmación.</div>
+    <div class="foot">Prototipo — pantalla de confirmación.</div>
   </div>
 </div>
 
@@ -152,11 +167,12 @@ function pick(el, val){
   el.parentNode.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel'));
   el.classList.add('sel'); horario = val;
 }
-function empezar(){
+function empezar(plan){
   const n = (document.getElementById('f-nombre').value||'').trim();
   if(!horario){ alert('Elige tu horario (paso 1).'); return; }
   if(!n){ alert('Escribe tu nombre (paso 2).'); return; }
-  // En la app real: crea la solicitud en el panel de Sophie + lleva al pago, y al pagar muestra esto:
+  // App real: guarda la solicitud en el panel de Sophie + redirige a la página segura de Stripe
+  // del plan elegido (con correo y horario asociados). Al pagar, vuelve y muestra esto:
   document.getElementById('form').style.display='none';
   document.getElementById('done').style.display='block';
   window.scrollTo(0,0);
