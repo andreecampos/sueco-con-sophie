@@ -173,15 +173,25 @@ function landingGo(anchor) {
 // Reseñas en la página de Membresía (entre el texto y los precios). Reusa _landingReviews.
 // Misma mecánica que el landing: 2 por página con flechas ‹ ›.
 let _membresiaRevPage = 0;
+let _membresiaRevTimer = null;
 async function initMembresiaReviews() {
   if (!_landingReviews || !_landingReviews.length) {
     try { const { data } = await sb.from('reviews').select('*').eq('status', 'approved').order('created_at', { ascending: false }).limit(8); _landingReviews = data || []; } catch (e) {}
   }
   _membresiaRevPage = 0;
   _renderMembresiaReviews();
+  // Carrusel automático: un testimonio a la vez, gira solo.
+  if (_membresiaRevTimer) { clearInterval(_membresiaRevTimer); _membresiaRevTimer = null; }
+  if ((_landingReviews || []).length > 1) {
+    _membresiaRevTimer = setInterval(() => {
+      const el = document.getElementById('membresia-reviews');
+      // Solo rota si la página de Membresía está visible.
+      if (el && el.offsetParent !== null) membresiaReviewsPage(1);
+    }, 4000);
+  }
 }
 function membresiaReviewsPage(dir) {
-  const per = 2; const pages = Math.max(1, Math.ceil((_landingReviews || []).length / per));
+  const per = 1; const pages = Math.max(1, Math.ceil((_landingReviews || []).length / per));
   _membresiaRevPage = ((_membresiaRevPage + dir) % pages + pages) % pages;
   _renderMembresiaReviews();
 }
@@ -197,7 +207,7 @@ function _renderMembresiaReviews() {
   const total = sorted.length;
   if (!total) { box.innerHTML = ''; if (wrap) wrap.style.display = 'none'; return; }
   if (wrap) wrap.style.display = '';
-  const per = 2; const pages = Math.max(1, Math.ceil(total / per));
+  const per = 1; const pages = Math.max(1, Math.ceil(total / per));
   if (_membresiaRevPage >= pages) _membresiaRevPage = 0;
   const slice = sorted.slice(_membresiaRevPage * per, _membresiaRevPage * per + per);
   box.innerHTML = slice.map(rv => `<div class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100">
@@ -4436,9 +4446,9 @@ function _solWaLink(s){
   const d=(s.telefono||'').replace(/[^0-9]/g,''); if(!d) return '';
   const first=((s.nombre||'').trim().split(/\s+/)[0])||'';
   const hor=(s.horario||'').trim();
-  let msg='Hola '+first+' 👋 ¡Bienvenido/a a Sueco con Sophie! Soy Sophie 😊 Te escribo para darte la bienvenida y agregarte al grupo de tu horario';
+  let msg='Hola '+first+', ¡bienvenido/a a Sueco con Sophie! Soy Sophie. Te escribo para darte la bienvenida y agregarte al grupo de tu horario';
   if(hor) msg+=' ('+hor+')';
-  msg+='. ¡Qué alegría tenerte con nosotros! 🇸🇪';
+  msg+='. ¡Qué alegría tenerte con nosotros!';
   return 'https://wa.me/'+d+'?text='+encodeURIComponent(msg);
 }
 function _solDate(s){ try{ return new Date(s).toLocaleDateString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
