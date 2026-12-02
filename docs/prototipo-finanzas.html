@@ -7,53 +7,64 @@
 <style>
   :root{
     --blue:#006AA7; --blue2:#00335A; --yellow:#FECC02; --ink:#0f1b25; --gray:#64748b;
-    --line:#e6e9ee; --bg:#eef3f7; --green:#16a34a; --greenbg:#eafaef; --red:#dc2626; --redbg:#fdeeee;
+    --line:#e6e9ee; --bg:#f3f6f9; --green:#16a34a; --greenbg:#eafaef; --red:#dc2626; --redbg:#fdeeee;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
-  .wrap{max-width:860px;margin:0 auto;padding:0 0 60px}
-  .top{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);color:#fff;padding:18px 16px;display:flex;align-items:center;gap:12px}
-  .logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
-  .top h1{font-size:17px;margin:0;font-weight:800}
-  .top p{margin:2px 0 0;font-size:12.5px;color:#cfe0ee}
+  .wrap{max-width:900px;margin:0 auto;padding:0 0 60px}
+  .top{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);color:#fff;padding:16px;display:flex;align-items:center;gap:12px}
+  .logo{width:40px;height:40px;border-radius:11px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+  .top h1{font-size:16px;margin:0;font-weight:800}.top p{margin:2px 0 0;font-size:12px;color:#cfe0ee}
   .accent{height:4px;background:var(--yellow)}
   .inner{padding:18px 16px}
-  h2{font-size:22px;font-weight:800;margin:2px 2px 2px;color:var(--blue2)}
-  .sub{color:var(--gray);font-size:13.5px;margin:0 2px 14px}
-  .month{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 16px}
-  .month button{border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;color:var(--blue)}
-  .month .m{font-weight:800;font-size:16px;color:var(--blue2);min-width:170px;text-align:center}
+  .htitle{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h2{font-size:22px;font-weight:800;margin:0;color:var(--blue2)}
+  .sub{color:var(--gray);font-size:13px;margin:4px 0 0}
+  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:none;border-radius:11px;padding:11px 15px;font-weight:700;font-size:13.5px;cursor:pointer}
+  .btn.ing{background:var(--green);color:#fff}.btn.gas{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px}
-  /* kpis */
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
-  .kpi{padding:16px}
-  .kpi .l{font-size:12.5px;color:var(--gray);font-weight:600}
-  .kpi .n{font-size:24px;font-weight:800;margin-top:4px}
-  .kpi.ing .n{color:var(--green)} .kpi.gas .n{color:var(--red)} .kpi.net .n{color:var(--blue2)}
-  .kpi .vs{font-size:11.5px;margin-top:3px;font-weight:700}
-  .up{color:var(--green)} .down{color:var(--red)}
-  @media(max-width:640px){ .kpis{grid-template-columns:1fr} .kpi{display:flex;justify-content:space-between;align-items:center} .kpi .n{margin-top:0} }
-  /* listas */
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
-  @media(max-width:640px){ .cols{grid-template-columns:1fr} }
+  /* aviso */
+  .remind{background:#fff7db;border:1px solid #f1dd8f;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px}
+  .remind .t{font-size:13.5px;color:#7a5e00;font-weight:600;flex:1}
+  .remind button{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+  /* kpis año */
+  .yearbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+  .yearbar .lbl{font-size:13px;color:var(--gray);font-weight:600}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+  .kpi{padding:15px}
+  .kpi .l{font-size:12px;color:var(--gray);font-weight:600}
+  .kpi .n{font-size:23px;font-weight:800;margin-top:3px}
+  .kpi.ing .n{color:var(--green)}.kpi.gas .n{color:var(--red)}.kpi.net .n{color:var(--blue2)}
+  @media(max-width:620px){.kpis{grid-template-columns:1fr}.kpi{display:flex;justify-content:space-between;align-items:center}.kpi .n{margin-top:0}}
+  /* grafico */
+  .chartbox{padding:16px;margin-bottom:18px}
+  .chartbox h3{font-size:14px;font-weight:800;margin:0 0 4px;color:var(--blue2)}
+  .chartbox .hh{font-size:12px;color:var(--gray);margin:0 0 14px}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:160px}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;cursor:pointer}
+  .bar .col{width:100%;max-width:44px;background:#cfe0ee;border-radius:8px 8px 0 0;margin-top:auto;transition:background .12s;position:relative}
+  .bar:hover .col{background:#9cc3dd}
+  .bar.sel .col{background:linear-gradient(180deg,var(--blue),#0b86cf)}
+  .bar .lb{font-size:11.5px;color:var(--gray);font-weight:700}
+  .bar.sel .lb{color:var(--blue)}
+  .bar .tip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--blue2);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+  .bar:hover .tip{opacity:1}
+  /* detalle del mes */
+  .detail h3{font-size:16px;font-weight:800;color:var(--blue2);margin:0 0 12px}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media(max-width:620px){.cols{grid-template-columns:1fr}}
   .box{padding:16px}
-  .box h3{font-size:15px;font-weight:800;margin:0 0 10px;color:var(--blue2);display:flex;align-items:center;gap:7px}
+  .box .bh{font-size:14px;font-weight:800;margin:0 0 10px;color:var(--blue2)}
   .line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f3f6;font-size:14px}
   .line:last-of-type{border-bottom:none}
   .line .amt{font-weight:800}
+  .line .x{color:#c3ccd6;cursor:pointer;font-size:13px;margin-left:8px}
+  .empty{color:#9aa1ab;font-size:13px;padding:10px 0;text-align:center}
   .tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:10px;border-top:2px solid var(--line);font-weight:800;font-size:15px}
-  .addb{width:100%;margin-top:10px;border:1.5px dashed #c7d2dc;background:#fff;color:var(--blue);border-radius:10px;padding:10px;font-weight:700;font-size:13.5px;cursor:pointer}
-  /* grafico barras */
-  .chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 4px 0}
-  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
-  .bar .col{width:100%;max-width:40px;background:linear-gradient(180deg,var(--blue),#0b86cf);border-radius:8px 8px 0 0;margin-top:auto}
-  .bar .lb{font-size:11px;color:var(--gray);font-weight:600}
-  /* meta */
-  .goal{padding:16px;margin-bottom:14px}
-  .goalbar{height:12px;background:#eef1f4;border-radius:999px;overflow:hidden;margin:10px 0 8px}
-  .goalbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#4ade80);border-radius:999px}
-  .cheer{background:var(--greenbg);border:1px solid #c7ecd1;border-radius:12px;padding:12px 14px;color:#15703a;font-weight:700;font-size:14px;text-align:center}
-  .hint{color:#8a93a0;font-size:12.5px;text-align:center;margin-top:16px;line-height:1.5}
+  .netrow{display:flex;justify-content:space-between;align-items:center;background:#f1f8fc;border:1px solid #d6e9f4;border-radius:12px;padding:12px 16px;margin-top:14px;font-weight:800}
+  .netrow .big{font-size:20px;color:var(--blue2)}
+  .hint{color:#8a93a0;font-size:12px;text-align:center;margin-top:16px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -61,65 +72,118 @@
   <div class="top"><div class="logo">S</div><div><h1>Sueco con Sophie</h1><p>Panel de administración</p></div></div>
   <div class="accent"></div>
   <div class="inner">
-    <h2>Finanzas</h2>
-    <p class="sub">Controla tus ingresos y gastos. Cada fin de mes registras lo que ganaste y lo que gastaste.</p>
 
-    <div class="month">
-      <button>‹</button><div class="m">Diciembre 2026</div><button>›</button>
+    <div class="htitle">
+      <div><h2>Finanzas</h2><p class="sub">Tu caja chica: registra a mano tus ingresos y gastos cada mes. No sustituye a la contabilidad oficial.</p></div>
+      <div class="acts">
+        <button class="btn ing" onclick="regIngreso()">➕ Registrar ingreso</button>
+        <button class="btn gas" onclick="regGasto()">➕ Registrar gasto</button>
+      </div>
     </div>
 
-    <!-- KPIs -->
+    <div class="remind" id="remind">
+      <div class="t">📅 ¿Ya registraste <b>noviembre</b>? Entra a Stripe, mira lo que te pagaron y regístralo aquí.</div>
+      <button onclick="selMes('Nov'); regIngreso();">Registrar ahora</button>
+    </div>
+
+    <div class="yearbar"><span class="lbl">Resumen del año <b style="color:var(--blue2)">2026</b></span></div>
     <div class="kpis">
-      <div class="kpi ing card"><div class="l">Ingresos del mes</div><div class="n">15 900 kr</div><div class="vs up">▲ +12% vs noviembre</div></div>
-      <div class="kpi gas card"><div class="l">Gastos del mes</div><div class="n">1 014 kr</div><div class="vs down">▼ sin cambios</div></div>
-      <div class="kpi net card"><div class="l">Neto (ganancia)</div><div class="n">14 886 kr</div><div class="vs up">▲ tu mejor mes</div></div>
+      <div class="kpi ing card"><div class="l">Ingresos del año</div><div class="n" id="y-ing">—</div></div>
+      <div class="kpi gas card"><div class="l">Gastos del año</div><div class="n" id="y-gas">—</div></div>
+      <div class="kpi net card"><div class="l">Ganancia (neto)</div><div class="n" id="y-net">—</div></div>
     </div>
 
-    <!-- listas -->
-    <div class="cols">
-      <div class="box card">
-        <h3>💰 Ingresos por servicio</h3>
-        <div class="line"><span>Stripe — AS Coaching Group</span><span class="amt">12 400 kr</span></div>
-        <div class="line"><span>Mentoría / coaching individual</span><span class="amt">3 000 kr</span></div>
-        <div class="line"><span>Otros</span><span class="amt">500 kr</span></div>
-        <div class="tot"><span>Total ingresos</span><span>15 900 kr</span></div>
-        <button class="addb" onclick="alert('Demo: abre un formulario para registrar un ingreso (servicio, monto, mes).')">➕ Registrar ingreso</button>
+    <div class="chartbox card">
+      <h3>📈 Ingresos por mes</h3>
+      <p class="hh">Toca un mes para ver el detalle y registrar en él.</p>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="detail">
+      <h3 id="d-title">Detalle de Diciembre</h3>
+      <div class="cols">
+        <div class="box card">
+          <div class="bh">💰 Ingresos por servicio</div>
+          <div id="d-ing"></div>
+          <div class="tot"><span>Total ingresos</span><span id="d-ing-tot">0 kr</span></div>
+        </div>
+        <div class="box card">
+          <div class="bh">🧾 Gastos</div>
+          <div id="d-gas"></div>
+          <div class="tot"><span>Total gastos</span><span id="d-gas-tot">0 kr</span></div>
+        </div>
       </div>
-      <div class="box card">
-        <h3>🧾 Gastos</h3>
-        <div class="line"><span>Zoom</span><span class="amt">169 kr</span></div>
-        <div class="line"><span>Metricool</span><span class="amt">220 kr</span></div>
-        <div class="line"><span>Canva Pro</span><span class="amt">130 kr</span></div>
-        <div class="line"><span>Dominio / web</span><span class="amt">15 kr</span></div>
-        <div class="line"><span>Comisiones de Stripe</span><span class="amt">480 kr</span></div>
-        <div class="tot"><span>Total gastos</span><span>1 014 kr</span></div>
-        <button class="addb" onclick="alert('Demo: abre un formulario para registrar un gasto (Zoom, Metricool, Canva Pro, etc.).')">➕ Registrar gasto</button>
-      </div>
+      <div class="netrow"><span>Ganancia de <span id="d-mes">diciembre</span></span><span class="big" id="d-net">0 kr</span></div>
     </div>
 
-    <!-- grafico -->
-    <div class="box card" style="margin-bottom:16px">
-      <h3>📈 Cómo vas creciendo (ingresos por mes)</h3>
-      <div class="chart">
-        <div class="bar"><div class="col" style="height:45%"></div><div class="lb">Jul</div></div>
-        <div class="bar"><div class="col" style="height:55%"></div><div class="lb">Ago</div></div>
-        <div class="bar"><div class="col" style="height:60%"></div><div class="lb">Sep</div></div>
-        <div class="bar"><div class="col" style="height:70%"></div><div class="lb">Oct</div></div>
-        <div class="bar"><div class="col" style="height:78%"></div><div class="lb">Nov</div></div>
-        <div class="bar"><div class="col" style="height:100%;background:linear-gradient(180deg,#16a34a,#4ade80)"></div><div class="lb">Dic</div></div>
-      </div>
-    </div>
-
-    <!-- meta -->
-    <div class="goal card">
-      <h3 style="margin:0 0 2px;font-size:15px;font-weight:800;color:var(--blue2)">🎯 Meta del mes: 15 000 kr</h3>
-      <div class="goalbar"><i style="width:100%"></i></div>
-      <div style="font-size:13px;color:var(--gray)">Llevas <b style="color:var(--blue2)">15 900 kr</b> de 15 000 kr</div>
-    </div>
-    <div class="cheer">¡Fantástico, Sophie! 🎉 Superaste tu meta del mes y es tu mejor mes hasta ahora.</div>
-
-    <div class="hint">💡 Cada fin de mes: mira tu Stripe y registra aquí tus ingresos y gastos. Así tienes el control y ves cómo crece tu negocio.<br>Prototipo con datos ficticios.</div>
+    <div class="hint">Todo manual: nada automatizado. Así tienes el control real de cuánto ganas y cuánto inviertes.<br>Prototipo con datos ficticios.</div>
   </div>
 </div>
+
+<script>
+const MESES = ['Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MESNOM = {Jun:'junio',Jul:'julio',Ago:'agosto',Sep:'septiembre',Oct:'octubre',Nov:'noviembre',Dic:'diciembre'};
+// Datos de demostración (los registra Sophie a mano)
+let data = {
+  Jun:{ing:[{s:'Plan mensual (399)',m:5600},{s:'Plan 3 meses',m:2500}], gas:[{c:'Metricool',m:220},{c:'Canva Pro',m:130}]},
+  Jul:{ing:[{s:'Plan mensual (399)',m:6300},{s:'Plan 3 meses',m:3000}], gas:[{c:'Metricool',m:220},{c:'Zoom',m:169}]},
+  Ago:{ing:[{s:'Plan mensual (399)',m:6800},{s:'Intensivos',m:4000}], gas:[{c:'Metricool',m:220},{c:'Publicidad',m:800}]},
+  Sep:{ing:[{s:'Plan mensual (399)',m:7200},{s:'Mentoría individual',m:3000}], gas:[{c:'Metricool',m:220},{c:'Canva Pro',m:130}]},
+  Oct:{ing:[{s:'Plan mensual (399)',m:8000},{s:'Plan 3 meses',m:3570}], gas:[{c:'Metricool',m:220},{c:'Comisiones Stripe',m:380}]},
+  Nov:{ing:[], gas:[]},   // ← mes que falta registrar
+  Dic:{ing:[{s:'Stripe — AS Coaching Group',m:12400},{s:'Mentoría individual',m:3000},{s:'Otros',m:500}], gas:[{c:'Metricool',m:220},{c:'Canva Pro',m:130},{c:'Zoom',m:169},{c:'Comisiones Stripe',m:480},{c:'Dominio / web',m:15}]},
+};
+let sel = 'Dic';
+const fmt = n => n.toLocaleString('sv-SE').replace(/ /g,' ') + ' kr';
+const sum = a => a.reduce((t,x)=>t+(x.m||x.monto||0),0);
+const ingOf = k => sum(data[k].ing);
+const gasOf = k => sum(data[k].gas);
+
+function renderYear(){
+  let ti=0,tg=0; MESES.forEach(k=>{ ti+=ingOf(k); tg+=gasOf(k); });
+  document.getElementById('y-ing').textContent = fmt(ti);
+  document.getElementById('y-gas').textContent = fmt(tg);
+  document.getElementById('y-net').textContent = fmt(ti-tg);
+}
+function renderChart(){
+  const max = Math.max(1, ...MESES.map(ingOf));
+  document.getElementById('chart').innerHTML = MESES.map(k=>{
+    const v = ingOf(k); const h = Math.round(v/max*100);
+    return '<div class="bar '+(k===sel?'sel':'')+'" onclick="selMes(\''+k+'\')">'
+      + '<div class="col" style="height:'+Math.max(h,3)+'%"><span class="tip">'+fmt(v)+'</span></div>'
+      + '<div class="lb">'+k+'</div></div>';
+  }).join('');
+}
+function renderDetail(){
+  const d = data[sel];
+  document.getElementById('d-title').textContent = 'Detalle de '+MESNOM[sel].charAt(0).toUpperCase()+MESNOM[sel].slice(1);
+  document.getElementById('d-mes').textContent = MESNOM[sel];
+  const ingBox = document.getElementById('d-ing');
+  ingBox.innerHTML = d.ing.length ? d.ing.map((x,i)=>'<div class="line"><span>'+x.s+'</span><span><span class="amt">'+fmt(x.m)+'</span><span class="x" onclick="delItem(\'ing\','+i+')">✕</span></span></div>').join('') : '<div class="empty">Aún no has registrado ingresos este mes.</div>';
+  const gasBox = document.getElementById('d-gas');
+  gasBox.innerHTML = d.gas.length ? d.gas.map((x,i)=>'<div class="line"><span>'+x.c+'</span><span><span class="amt">'+fmt(x.m)+'</span><span class="x" onclick="delItem(\'gas\','+i+')">✕</span></span></div>').join('') : '<div class="empty">Sin gastos registrados este mes.</div>';
+  document.getElementById('d-ing-tot').textContent = fmt(ingOf(sel));
+  document.getElementById('d-gas-tot').textContent = fmt(gasOf(sel));
+  document.getElementById('d-net').textContent = fmt(ingOf(sel)-gasOf(sel));
+}
+function renderAll(){ renderYear(); renderChart(); renderDetail(); }
+function selMes(k){ sel=k; renderAll(); }
+function regIngreso(){
+  const s = prompt('¿De qué servicio? (ej. Plan mensual, Plan 3 meses, Intensivos, Mentoría, Stripe — AS Coaching Group)');
+  if(!s) return;
+  const m = parseFloat((prompt('¿Cuánto recibiste? (en kr)')||'').replace(',','.'));
+  if(!m || m<=0) return;
+  data[sel].ing.push({s:s, m:Math.round(m)}); renderAll();
+}
+function regGasto(){
+  const c = prompt('¿Qué gasto? (ej. Metricool, Canva Pro, Zoom, Publicidad, Comisiones Stripe)');
+  if(!c) return;
+  const m = parseFloat((prompt('¿Cuánto gastaste? (en kr)')||'').replace(',','.'));
+  if(!m || m<=0) return;
+  data[sel].gas.push({c:c, m:Math.round(m)}); renderAll();
+}
+function delItem(tipo,i){ if(tipo==='ing') data[sel].ing.splice(i,1); else data[sel].gas.splice(i,1); renderAll(); }
+renderAll();
+</script>
 </body>
 </html>
