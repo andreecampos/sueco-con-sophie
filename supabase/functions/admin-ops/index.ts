@@ -70,7 +70,7 @@ Deno.serve(async (req) => {
     // Seguridad: verificar que quien llama es admin POR SU LOGIN (su token de sesión),
     // no por una contraseña compartida. create_portal_session y send_support quedan libres
     // porque las usan los propios alumnos (portal de pago / enviar mensaje de soporte).
-    if (action !== 'create_portal_session' && action !== 'send_support' && action !== 'public_reset') {
+    if (action !== 'create_portal_session' && action !== 'send_support' && action !== 'public_reset' && action !== 'create_solicitud') {
       const ADMIN_EMAILS = (Deno.env.get('ADMIN_EMAILS') || 'sophie.sahlin@hotmail.com,orlandoandree1998@gmail.com')
         .split(',').map((e) => e.trim().toLowerCase())
       const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '').trim()
@@ -295,6 +295,62 @@ Deno.serve(async (req) => {
       case 'delete_review': {
         const { id } = data
         const { error } = await sb.from('reviews').delete().eq('id', id)
+        if (error) throw error
+        return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
+      }
+
+      // ── Solicitudes de inscripción (flujo de pago de la web) ──
+      // create_solicitud es PÚBLICA (la usa el visitante sin login).
+      case 'create_solicitud': {
+        const nombre = (data.nombre || '').toString().trim().slice(0, 120)
+        const email = (data.email || '').toString().trim().slice(0, 160)
+        const telefono = (data.telefono || '').toString().trim().slice(0, 40)
+        const horario = (data.horario || '').toString().trim().slice(0, 160)
+        const nivel = (data.nivel || '').toString().trim().slice(0, 80)
+        const plan = (data.plan || '').toString().trim().slice(0, 20)
+        if (!nombre || !email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+          return new Response(JSON.stringify({ error: 'Datos inválidos' }), { status: 400, headers: corsHeaders })
+        }
+        const { error } = await sb.from('solicitudes').insert({
+          nombre, email, telefono, horario, nivel, plan, estado: 'nueva'
+        })
+        if (error) throw error
+        return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
+      }
+
+      case 'list_solicitudes': {
+        const { data: solicitudes, error } = await sb
+          .from('solicitudes').select('*').order('created_at', { ascending: false })
+        if (error) throw error
+        // Cruce con alumnos reales (los crea el webhook de Stripe al pagar):
+        // si el correo de la solicitud ya existe como alumno → pagó ✓.
+        const { data: studs } = await sb.from('students').select('email, active, status')
+        const paidEmails = new Set(
+          (studs || [])
+            .filter((s: any) => s.active || s.status === 'active')
+            .map((s: any) => (s.email || '').toLowerCase().trim())
+        )
+        const withPaid = (solicitudes || []).map((s: any) => ({
+          ...s,
+          pagado: paidEmails.has((s.email || '').toLowerCase().trim())
+        }))
+        return new Response(JSON.stringify({ solicitudes: withPaid }), { headers: corsHeaders })
+      }
+
+      case 'update_solicitud': {
+        const { id, estado, nota } = data
+        if (!id) return new Response(JSON.stringify({ error: 'Falta id' }), { status: 400, headers: corsHeaders })
+        const patch: Record<string, unknown> = {}
+        if (estado && ['nueva', 'contactado', 'agregado'].includes(estado)) patch.estado = estado
+        if (typeof nota === 'string') patch.nota = nota.slice(0, 500)
+        const { error } = await sb.from('solicitudes').update(patch).eq('id', id)
+        if (error) throw error
+        return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
+      }
+
+      case 'delete_solicitud': {
+        const { id } = data
+        const { error } = await sb.from('solicitudes').delete().eq('id', id)
         if (error) throw error
         return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
       }

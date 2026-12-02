@@ -91,6 +91,8 @@ window.addEventListener('load', () => {
   initAnnounce();
   // Pre-cargar config de Stripe para que el botón "Inscríbete" funcione instantáneamente
   getStripeConfig();
+  // Render horarios dinámicos del formulario de inscripción
+  try { renderEnrollHorarios(); } catch (e) {}
 });
 
 window.addEventListener('beforeunload', () => stopSpeech());
@@ -2825,6 +2827,62 @@ async function startCheckout() {
 function openStartModal() { const b = document.getElementById('precios-box'); if (b) b.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
 function closeStartModal() {}
 
+// ── Inscripción: horarios dinámicos + formulario → solicitud → pago ──
+let _enrollHorarios = [];
+let _enrollSel = -1;
+async function renderEnrollHorarios() {
+  const box = document.getElementById('enroll-horarios');
+  if (!box) return;
+  let cfg = {};
+  try { cfg = await getStripeConfig(); } catch (e) {}
+  _enrollHorarios = (cfg.horarios || []).filter(h => h && h.activo !== false && ((h.titulo||'').trim() || (h.hora||'').trim()));
+  const nota = document.getElementById('enroll-nota');
+  if (nota) {
+    if ((cfg.horariosNota || '').trim()) { nota.textContent = '💡 ' + cfg.horariosNota; nota.classList.remove('hidden'); }
+    else nota.classList.add('hidden');
+  }
+  if (!_enrollHorarios.length) {
+    box.innerHTML = '<div class="rounded-xl bg-white/10 px-3.5 py-3 text-xs text-blue-50">Escríbenos por WhatsApp para ver los horarios disponibles. 🙂</div>';
+    return;
+  }
+  box.innerHTML = _enrollHorarios.map((h, i) => {
+    const on = i === _enrollSel;
+    const nivel = (h.nivel || '').trim();
+    return `<button type="button" onclick="selectHorario(${i})" class="w-full text-left rounded-xl p-3 flex items-center justify-between transition-all ${on ? 'bg-yellow-50 text-gray-800 ring-2 ring-yellow-300 border-2 border-yellow-400' : 'bg-white/10 text-white border-2 border-white/15 hover:bg-white/15'}">
+      <div>
+        <div class="font-black text-sm">${_esc(h.titulo || '')}${h.hora ? ' · ' + _esc(h.hora) : ''}</div>
+        ${nivel ? `<div class="text-[11px] ${on ? 'text-gray-500' : 'text-blue-100'} mt-0.5">Nivel ${_esc(nivel)}</div>` : ''}
+      </div>
+      <span class="flex-shrink-0 w-5 h-5 rounded-full border-2 ${on ? 'border-yellow-400 bg-yellow-400' : 'border-white/40'} flex items-center justify-center text-[10px] text-gray-800 font-black">${on ? '✓' : ''}</span>
+    </button>`;
+  }).join('');
+}
+function selectHorario(i) { _enrollSel = i; renderEnrollHorarios(); }
+function _enrollShowErr(msg) { const e = document.getElementById('enroll-err'); if (e) { e.textContent = msg; e.classList.remove('hidden'); } }
+async function enrollSubmit() {
+  const nombre = (document.getElementById('enroll-nombre') || {}).value || '';
+  const email = (document.getElementById('enroll-email') || {}).value || '';
+  const tel = (document.getElementById('enroll-tel') || {}).value || '';
+  const errEl = document.getElementById('enroll-err'); if (errEl) errEl.classList.add('hidden');
+  if (_enrollHorarios.length && _enrollSel < 0) { _enrollShowErr('Elige un horario para empezar.'); return; }
+  if (!nombre.trim()) { _enrollShowErr('Escribe tu nombre.'); return; }
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email.trim())) { _enrollShowErr('Escribe un correo válido.'); return; }
+  const h = _enrollHorarios[_enrollSel] || {};
+  const horarioTxt = [(h.titulo || '').trim(), (h.hora || '').trim()].filter(Boolean).join(' · ');
+  const btn = document.getElementById('enroll-send');
+  if (btn) { btn.disabled = true; btn.textContent = 'Enviando…'; }
+  const r = await adminOps('create_solicitud', {
+    nombre: nombre.trim(), email: email.trim(), telefono: tel.trim(),
+    horario: horarioTxt, nivel: (h.nivel || '').trim()
+  });
+  if (btn) { btn.disabled = false; btn.textContent = 'Enviar →'; }
+  if (!r || r.error) { _enrollShowErr('No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.'); return; }
+  // Éxito → revelar paso de pago
+  const form = document.getElementById('enroll-form'); if (form) form.classList.add('hidden');
+  const pay = document.getElementById('enroll-pay'); if (pay) { pay.classList.remove('hidden'); pay.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+  try { _renderPlanSelection(); } catch (e) {}
+}
+
 // ── Landing /alumnos: precio mensual dinámico + reseñas reales ──
 // ── Testimonios en video (carrusel) — añade más IDs de YouTube aquí ──
 const TESTI_VIDEOS = ['DTjvtkb_BMM', '0YSHeVmUYWs', 'J0F4I8byc7c'];
@@ -4149,6 +4207,8 @@ const AV2_NAV = [
     { id: 'resumen', icon: '📊', label: 'Resumen', sub: 'Vista general de tu escuela', on: true }
   ] },
   { group: 'Gestión', items: [
+    { id: 'solicitudes', icon: '📥', label: 'Solicitudes', sub: 'Nuevos alumnos que se inscriben', on: true },
+    { id: 'horarios', icon: '🗓️', label: 'Horarios', sub: 'Lo que ve el alumno en la web', on: true },
     { id: 'usuarios', icon: '👥', label: 'Usuarios', sub: 'Alumnos, estado y progreso', on: true },
     { id: 'grupos', icon: '🗂️', label: 'Grupos', sub: 'Clases y cohortes', on: true },
     { id: 'cobros', icon: '💵', label: 'Cobros', sub: 'Pagos manuales / efectivo', on: true },
@@ -4217,6 +4277,8 @@ function av2Nav(section) {
   _av2PaintNav();
   av2CloseMenu();
   if (section === 'resumen') renderAv2Resumen();
+  else if (section === 'solicitudes') renderAv2Solicitudes();
+  else if (section === 'horarios') renderAv2Horarios();
   else if (section === 'usuarios') renderAv2Users();
   else if (section === 'grupos') renderAv2Grupos();
   else if (section === 'cobros') renderAv2Cobros();
@@ -4227,6 +4289,147 @@ function av2Nav(section) {
   else if (section === 'notis') renderAv2Notis();
   else if (section === 'ecosistema') renderAv2Ecosistema();
   else if (section === 'ajustes') renderAv2Ajustes();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  HORARIOS — lo que ve el alumno en la web (editable por Sophie).
+//  Se guarda en config.horarios (sin tabla nueva ni deploy).
+// ═══════════════════════════════════════════════════════════
+let _hor = [], _horNota = '', _horLoaded = false;
+function _horUID(){ return 'h' + Date.now().toString(36) + Math.floor(Math.random()*1e4).toString(36); }
+async function renderAv2Horarios(){
+  const c = document.getElementById('av2-content'); if (!c) return;
+  if (!_horLoaded){
+    c.innerHTML = '<div class="text-center py-16 text-gray-400 text-sm">⏳ Cargando…</div>';
+    const cfg = await _av2RawConfig();
+    _hor = Array.isArray(cfg.horarios) ? JSON.parse(JSON.stringify(cfg.horarios)) : [];
+    _horNota = cfg.horarios_nota || '';
+    _horLoaded = true;
+  }
+  _horPaint();
+}
+function _horPaint(){
+  const c = document.getElementById('av2-content'); if (!c) return;
+  const rows = _hor.map((h,i) => `
+    <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-3">
+      <div class="flex items-center justify-between mb-3">
+        <div class="flex items-center gap-2">
+          <span class="text-lg">🗓️</span>
+          <label class="flex items-center gap-2 text-xs font-bold cursor-pointer select-none">
+            <input type="checkbox" ${h.activo!==false?'checked':''} onchange="horSet(${i},'activo',this.checked)" class="w-4 h-4 accent-green-500">
+            <span class="${h.activo!==false?'text-green-600':'text-gray-400'}">${h.activo!==false?'Visible en la web':'Oculto'}</span>
+          </label>
+        </div>
+        <button onclick="horDel(${i})" class="text-red-400 hover:text-red-600 text-sm font-bold">Eliminar</button>
+      </div>
+      <div class="grid sm:grid-cols-3 gap-2.5">
+        <div><label class="block text-[11px] font-bold text-gray-400 mb-1">Día / título</label><input value="${_esc(h.titulo||'')}" oninput="horSet(${i},'titulo',this.value)" placeholder="Sábados" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm"></div>
+        <div><label class="block text-[11px] font-bold text-gray-400 mb-1">Hora</label><input value="${_esc(h.hora||'')}" oninput="horSet(${i},'hora',this.value)" placeholder="18:00–19:00 (hora de Suecia)" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm"></div>
+        <div><label class="block text-[11px] font-bold text-gray-400 mb-1">Nivel</label><input value="${_esc(h.nivel||'')}" oninput="horSet(${i},'nivel',this.value)" placeholder="Intermedio" class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm"></div>
+      </div>
+    </div>`).join('');
+  c.innerHTML = _av2Head('Horarios', 'Lo que el alumno ve al inscribirse. Edita, activa o desactiva y pulsa Publicar.') + `
+    <div class="max-w-3xl">
+      ${_hor.length ? rows : '<div class="bg-white rounded-2xl border border-dashed border-gray-200 p-8 text-center text-gray-400 text-sm mb-3">Aún no hay horarios. Añade el primero. 👇</div>'}
+      <button onclick="horAdd()" class="w-full border-2 border-dashed border-swe-blue/30 text-swe-blue rounded-2xl py-3 font-bold text-sm hover:bg-blue-50 mb-5">➕ Añadir horario</button>
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-5">
+        <label class="block text-xs font-bold text-gray-500 mb-1.5">Nota para principiantes (opcional)</label>
+        <textarea oninput="_horNota=this.value" rows="2" placeholder="Ej: ¿Empiezas desde cero? La plataforma tiene videos «Desde cero». Al terminarlos pasas al grupo Básico." class="w-full border border-gray-200 rounded-xl px-3 py-2 text-sm">${_esc(_horNota)}</textarea>
+      </div>
+      <div class="flex items-center gap-3">
+        <button onclick="horPublish()" id="hor-save" class="rounded-xl px-6 py-3 font-black text-white" style="background:#006AA7;">✓ Publicar en la web</button>
+        <span id="hor-msg" class="text-sm font-bold text-green-600"></span>
+      </div>
+      ${_av2Note('Los horarios activos aparecen automáticamente en la página de inscripción. Los ocultos no se muestran.')}
+    </div>`;
+}
+function horSet(i,k,v){ if(_hor[i]){ _hor[i][k]=v; if(k==='activo') _horPaint(); } }
+function horAdd(){ _hor.push({ id:_horUID(), titulo:'', hora:'', nivel:'', activo:true }); _horPaint(); }
+function horDel(i){ _hor.splice(i,1); _horPaint(); }
+async function horPublish(){
+  const btn=document.getElementById('hor-save'); const msg=document.getElementById('hor-msg');
+  _hor = _hor.filter(h => (h.titulo||'').trim() || (h.hora||'').trim());
+  _hor.forEach(h => { if(!h.id) h.id=_horUID(); });
+  if(btn){ btn.disabled=true; btn.textContent='Guardando…'; }
+  const r = await _av2SaveRawConfig({ horarios:_hor, horarios_nota:(_horNota||'').trim() });
+  if(btn){ btn.disabled=false; btn.textContent='✓ Publicar en la web'; }
+  if(r && !r.error){ if(msg){ msg.textContent='¡Publicado! Ya se ve en la web. 🎉'; setTimeout(()=>{if(msg)msg.textContent='';},4000); } _horPaint(); }
+  else if(msg){ msg.textContent=''; try{ showToast('No se pudo publicar','error'); }catch(e){} }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  SOLICITUDES — alumnos que se inscriben desde la web.
+//  Se leen/gestionan vía admin-ops (tabla solicitudes).
+// ═══════════════════════════════════════════════════════════
+let _sol = [], _solFilter = 'pagados';
+const _SOL_EST = { nueva:{t:'Nueva',c:'bg-blue-100 text-blue-700'}, contactado:{t:'Contactado',c:'bg-amber-100 text-amber-700'}, agregado:{t:'Agregado',c:'bg-green-100 text-green-700'} };
+function _esc(s){ return (s==null?'':String(s)).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+function _solWa(tel){ const d=(tel||'').replace(/[^0-9]/g,''); return d ? 'https://wa.me/'+d : ''; }
+function _solDate(s){ try{ return new Date(s).toLocaleDateString('es-ES',{day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}); }catch(e){ return ''; } }
+async function renderAv2Solicitudes(){
+  const c = document.getElementById('av2-content'); if (!c) return;
+  c.innerHTML = '<div class="text-center py-16 text-gray-400 text-sm">⏳ Cargando solicitudes…</div>';
+  const r = await adminOps('list_solicitudes');
+  if (!r || r.error){ c.innerHTML = _av2Head('Solicitudes','') + '<div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-sm text-amber-700">No se pudieron cargar las solicitudes. Revisa que la base de datos y la función admin-ops estén actualizadas.</div>'; return; }
+  _sol = r.solicitudes || [];
+  _solPaint();
+}
+function _solPaint(){
+  const c = document.getElementById('av2-content'); if (!c) return;
+  const nPag = _sol.filter(s=>s.pagado).length, nPend = _sol.length - nPag;
+  const counts = { pagados:nPag, pendientes:nPend, todas:_sol.length };
+  const chip = (id,label) => `<button onclick="solFilter('${id}')" class="px-3 py-1.5 rounded-full text-xs font-bold ${_solFilter===id?'bg-swe-blue text-white':'bg-gray-100 text-gray-500'}">${label} ${counts[id]||0}</button>`;
+  let list = _sol.slice();
+  if (_solFilter==='pagados') list = list.filter(s=>s.pagado);
+  else if (_solFilter==='pendientes') list = list.filter(s=>!s.pagado);
+  const cards = list.map(s => {
+    const est = _SOL_EST[s.estado] || _SOL_EST.nueva;
+    const wa = _solWa(s.telefono);
+    const pay = s.pagado
+      ? '<span class="text-[10px] font-black px-2 py-1 rounded-full bg-green-100 text-green-700">Pagó ✓</span>'
+      : '<span class="text-[10px] font-black px-2 py-1 rounded-full bg-gray-100 text-gray-400">Sin pago aún</span>';
+    return `
+    <div class="bg-white rounded-2xl border ${s.pagado?'border-gray-100':'border-dashed border-gray-200 opacity-90'} shadow-sm p-4 mb-3">
+      <div class="flex items-start justify-between gap-3 mb-2">
+        <div>
+          <div class="font-extrabold text-gray-900">${_esc(s.nombre)}</div>
+          <div class="text-xs text-gray-400">${_solDate(s.created_at)}</div>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">${pay}<span class="text-[10px] font-black px-2 py-1 rounded-full ${est.c}">${est.t}</span></div>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-x-4 gap-y-1 text-sm mb-3">
+        <div class="text-gray-600">📧 <a href="mailto:${_esc(s.email)}" class="text-swe-blue hover:underline">${_esc(s.email)}</a></div>
+        <div class="text-gray-600">📱 ${_esc(s.telefono)||'<span class="text-gray-300">sin teléfono</span>'}</div>
+        <div class="text-gray-600">🗓️ ${_esc(s.horario)||'<span class="text-gray-300">—</span>'}</div>
+        <div class="text-gray-600">📘 ${_esc(s.nivel)||'<span class="text-gray-300">—</span>'}</div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        ${wa?`<a href="${wa}" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 text-white text-xs font-bold px-3 py-2 rounded-xl" style="background:#25D366;"><svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>WhatsApp</a>`:''}
+        ${s.estado!=='contactado'?`<button onclick="solEstado('${s.id}','contactado')" class="text-xs font-bold px-3 py-2 rounded-xl bg-amber-50 text-amber-700 hover:bg-amber-100">Marcar contactado</button>`:''}
+        ${s.estado!=='agregado'?`<button onclick="solEstado('${s.id}','agregado')" class="text-xs font-bold px-3 py-2 rounded-xl bg-green-50 text-green-700 hover:bg-green-100">✓ Agregado al grupo</button>`:''}
+        ${s.estado!=='nueva'?`<button onclick="solEstado('${s.id}','nueva')" class="text-xs font-bold px-3 py-2 rounded-xl bg-gray-50 text-gray-500 hover:bg-gray-100">Reabrir</button>`:''}
+        <button onclick="solDel('${s.id}')" class="text-xs font-bold px-3 py-2 rounded-xl text-red-400 hover:bg-red-50 ml-auto">Eliminar</button>
+      </div>
+    </div>`;
+  }).join('');
+  const emptyMsg = _solFilter==='pagados'
+    ? 'Aún no hay solicitudes con pago confirmado. Las que pagaron aparecen aquí automáticamente (se cruzan con los alumnos de Stripe).'
+    : 'No hay solicitudes en esta vista.';
+  c.innerHTML = _av2Head('Solicitudes', 'Alumnos que se inscribieron desde la web. «Pagó ✓» = su correo ya existe como alumno (pago confirmado por Stripe).') + `
+    <div class="flex flex-wrap gap-2 mb-4">${chip('pagados','Pagaron')}${chip('pendientes','Sin pagar')}${chip('todas','Todas')}</div>
+    ${list.length ? cards : `<div class="bg-white rounded-2xl border border-dashed border-gray-200 p-10 text-center text-gray-400 text-sm">${emptyMsg}</div>`}`;
+}
+function solFilter(f){ _solFilter=f; _solPaint(); }
+async function solEstado(id,estado){
+  const s=_sol.find(x=>x.id===id); if(s){ s.estado=estado; _solPaint(); }
+  const r=await adminOps('update_solicitud',{id,estado});
+  if(!r||r.error){ try{ showToast('No se pudo actualizar','error'); }catch(e){} }
+}
+async function solDel(id){
+  if(!confirm('¿Eliminar esta solicitud? No se puede deshacer.')) return;
+  _sol=_sol.filter(x=>x.id!==id); _solPaint();
+  const r=await adminOps('delete_solicitud',{id});
+  if(!r||r.error){ try{ showToast('No se pudo eliminar','error'); }catch(e){} }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -5848,7 +6051,7 @@ async function getStripeConfig() {
     // Leer directamente de Supabase (la tabla config es pública de solo lectura)
     const { data, error } = await sb.from('config').select('value').eq('key', 'stripe_config').single();
     if (error || !data) {
-      _stripeConfigCache = { link: '', priceNew: 339 };
+      _stripeConfigCache = { link: '', priceNew: 339, horarios: [], horariosNota: '' };
     } else {
       let cfg = data.value || {}; if (cfg.constructor === String) { try { cfg = JSON.parse(cfg); } catch(e) { cfg = {}; } }
       _stripeConfigCache = {
@@ -5857,11 +6060,13 @@ async function getStripeConfig() {
         announce: cfg.announce_active || null,
         groupsMeta: cfg.groups_meta || {},
         studentNotifs: cfg.student_notifs || {},
+        horarios: Array.isArray(cfg.horarios) ? cfg.horarios : [],
+        horariosNota: cfg.horarios_nota || '',
       };
     }
   } catch(e) {
     console.error('getStripeConfig error:', e);
-    _stripeConfigCache = { link: '', priceNew: 339, announce: null, groupsMeta: {}, studentNotifs: {} };
+    _stripeConfigCache = { link: '', priceNew: 339, announce: null, groupsMeta: {}, studentNotifs: {}, horarios: [], horariosNota: '' };
   }
   return _stripeConfigCache;
 }
