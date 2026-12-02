@@ -81,8 +81,8 @@
   .modal h3{margin:0 0 4px;font-size:19px;color:var(--blue2)}
   .modal .mh{color:var(--gray);font-size:13px;margin:0 0 6px}
   .modal label{display:block;font-size:13px;font-weight:700;color:var(--blue2);margin:14px 0 6px}
-  .modal input{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px;font-size:15px;font-family:inherit;outline:none}
-  .modal input:focus{border-color:var(--blue)}
+  .modal input,.modal select{width:100%;border:2px solid var(--line);border-radius:12px;padding:13px;font-size:15px;font-family:inherit;outline:none;background:#fff}
+  .modal input:focus,.modal select:focus{border-color:var(--blue)}
   .modal input[readonly]{background:#f6f8fa;color:var(--gray)}
   .segments{display:flex;gap:8px}
   .segments button{flex:1;border:2px solid var(--line);background:#fff;border-radius:11px;padding:11px 6px;font-weight:700;font-size:13px;cursor:pointer;color:var(--gray)}
@@ -170,7 +170,7 @@
 <div class="overlay" id="mIng"><div class="modal">
   <h3>Registrera intäkt</h3>
   <p class="mh">Skriv in hur mycket du fick den här månaden.</p>
-  <label>Månad</label><input id="i-month" readonly>
+  <label>Månad</label><select id="i-month"></select>
   <label>Belopp (kr)</label><input id="i-amount" type="number" inputmode="numeric" placeholder="t.ex. 12400">
   <div class="mrow"><button class="cancel" onclick="closeM('mIng')">Avbryt</button><button class="save" onclick="saveIng()">Spara</button></div>
 </div></div>
@@ -207,12 +207,12 @@
 </div></div>
 
 <script>
-const MESES=['Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
-const NOM={Jun:'juni',Jul:'juli',Aug:'augusti',Sep:'september',Okt:'oktober',Nov:'november',Dec:'december'};
+const MESES=['Jan','Feb','Mar','Apr','Maj','Jun','Jul','Aug','Sep','Okt','Nov','Dec'];
+const NOM={Jan:'januari',Feb:'februari',Mar:'mars',Apr:'april',Maj:'maj',Jun:'juni',Jul:'juli',Aug:'augusti',Sep:'september',Okt:'oktober',Nov:'november',Dec:'december'};
 // ── TUS DATOS (reemplazables) ──
 let goalMonth=15000, goalYear=160000;
-let recurring=[{c:'Metricool',m:220},{c:'Canva Pro',m:130},{c:'Zoom',m:169}]; // utgifter varje månad
-let d2026={Jun:{ing:0,extra:[]},Jul:{ing:0,extra:[]},Aug:{ing:0,extra:[]},Sep:{ing:0,extra:[]},Okt:{ing:3235.25,extra:[]},Nov:{ing:97333.89,extra:[]},Dec:{ing:0,extra:[]}};
+let recurring=[]; // sin gastos todavía
+let d2026={Jan:{ing:0,extra:[]},Feb:{ing:0,extra:[]},Mar:{ing:0,extra:[]},Apr:{ing:0,extra:[]},Maj:{ing:0,extra:[]},Jun:{ing:0,extra:[]},Jul:{ing:0,extra:[]},Aug:{ing:0,extra:[]},Sep:{ing:0,extra:[]},Okt:{ing:3235.25,extra:[]},Nov:{ing:97333.89,extra:[]},Dec:{ing:0,extra:[]}};
 let d2025={}; // sin datos del año pasado todavía (negocio nuevo)
 let selType='Engång';
 // mes "actual" = último del año (Dic); seleccionamos por defecto el último con ingreso
@@ -283,8 +283,14 @@ function renderAll(){renderRemind();renderHero();renderKpis();renderYear();rende
 function selMes(k){sel=k;renderAll();}
 function closeM(id){document.getElementById(id).classList.remove('on');}
 /* intäkt */
-function openIng(){document.getElementById('i-month').value=cap(NOM[sel])+' 2026';document.getElementById('i-amount').value=ingOf(sel)||'';document.getElementById('mIng').classList.add('on');}
-function saveIng(){const m=parseFloat((document.getElementById('i-amount').value||'').replace(',','.'));if(isNaN(m)||m<0){closeM('mIng');return;}d2026[sel].ing=Math.round(m);closeM('mIng');renderAll();}
+function openIng(){
+  const s=document.getElementById('i-month');
+  s.innerHTML=MESES.map(k=>'<option value="'+k+'"'+(k===sel?' selected':'')+'>'+cap(NOM[k])+' 2026</option>').join('');
+  document.getElementById('i-amount').value=ingOf(sel)||'';
+  s.onchange=()=>{document.getElementById('i-amount').value=ingOf(s.value)||'';};
+  document.getElementById('mIng').classList.add('on');
+}
+function saveIng(){const k=document.getElementById('i-month').value;const m=parseFloat((document.getElementById('i-amount').value||'').replace(',','.'));if(isNaN(m)||m<0){closeM('mIng');return;}d2026[k].ing=Math.round(m*100)/100;sel=k;closeM('mIng');renderAll();}
 /* utgift */
 function pickType(b){selType=b.dataset.t;b.parentNode.querySelectorAll('button').forEach(x=>x.classList.remove('on'));b.classList.add('on');}
 function openGas(){document.getElementById('e-name').value='';document.getElementById('e-amount').value='';selType='Engång';document.querySelectorAll('#e-type button').forEach(x=>x.classList.toggle('on',x.dataset.t==='Engång'));document.getElementById('mGas').classList.add('on');}
@@ -292,8 +298,8 @@ function saveGas(){
   const c=(document.getElementById('e-name').value||'').trim();
   const m=parseFloat((document.getElementById('e-amount').value||'').replace(',','.'));
   if(!c||!m||m<=0){closeM('mGas');return;}
-  if(selType==='Månad') recurring.push({c:c,m:Math.round(m)});
-  else d2026[sel].extra.push({c:c,m:Math.round(m),t:selType});
+  if(selType==='Månad') recurring.push({c:c,m:Math.round(m*100)/100});
+  else d2026[sel].extra.push({c:c,m:Math.round(m*100)/100,t:selType});
   closeM('mGas');renderAll();
 }
 /* mål */
