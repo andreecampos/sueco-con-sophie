@@ -2802,6 +2802,13 @@ const PLANS = {
   '1m': { perMonth: 399, total: 399, totalLabel: '399 kr/mes' }
 };
 let _selectedPlan = '3m';
+// Horarios por defecto (los reales). Aparecen aunque Sophie no haya tocado nada.
+// Ella puede editarlos/añadir desde el dashboard → Horarios.
+const DEFAULT_HORARIOS = [
+  { id: 'def-sab', titulo: 'Sábados', hora: '18:00–19:00 (hora de Suecia)', nivel: 'Intermedio', activo: true },
+  { id: 'def-dom', titulo: 'Domingos', hora: '16:30–17:30 (hora de Suecia)', nivel: 'Básico', activo: true }
+];
+const DEFAULT_HORARIOS_NOTA = '¿Empiezas desde cero? La plataforma tiene videos «Desde cero». Al terminarlos pasas al grupo Básico.';
 function selectPlan(id) { if (PLANS[id]) _selectedPlan = id; _renderPlanSelection(); }
 function _renderPlanSelection() {
   document.querySelectorAll('.plan-card').forEach(c => {
@@ -4318,8 +4325,10 @@ async function renderAv2Horarios(){
   if (!_horLoaded){
     c.innerHTML = '<div class="text-center py-16 text-gray-400 text-sm">⏳ Cargando…</div>';
     const cfg = await _av2RawConfig();
-    _hor = Array.isArray(cfg.horarios) ? JSON.parse(JSON.stringify(cfg.horarios)) : [];
-    _horNota = cfg.horarios_nota || '';
+    _hor = (Array.isArray(cfg.horarios) && cfg.horarios.length)
+      ? JSON.parse(JSON.stringify(cfg.horarios))
+      : JSON.parse(JSON.stringify(DEFAULT_HORARIOS));
+    _horNota = cfg.horarios_nota || DEFAULT_HORARIOS_NOTA;
     _horLoaded = true;
   }
   _horPaint();
@@ -6076,8 +6085,8 @@ async function getStripeConfig() {
         announce: cfg.announce_active || null,
         groupsMeta: cfg.groups_meta || {},
         studentNotifs: cfg.student_notifs || {},
-        horarios: Array.isArray(cfg.horarios) ? cfg.horarios : [],
-        horariosNota: cfg.horarios_nota || '',
+        horarios: (Array.isArray(cfg.horarios) && cfg.horarios.length) ? cfg.horarios : DEFAULT_HORARIOS,
+        horariosNota: cfg.horarios_nota || DEFAULT_HORARIOS_NOTA,
       };
     }
   } catch(e) {
