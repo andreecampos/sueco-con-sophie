@@ -1,21 +1,35 @@
 # Roadmap — Sueco con Sophie
 
-Lista de mejoras pendientes y futuras. Ordenadas por prioridad.
+Estado al 2 dic 2026. Ordenado por prioridad.
 
-## En curso / próximo
-- **Sección de Videos (clases grabadas de Sophie)** — biblioteca dentro de la plataforma con los videos de YouTube (título + tema + "qué aprenderás"). Con *drip release*: se desbloquea 1 video cada 7 días desde que el alumno empieza, como estrategia de retención y para dar tiempo a estudiar. Pendiente: los ~10 links de YouTube y confirmar la mecánica exacta del desbloqueo.
-- **Correo de recuperar contraseña** — el correo de "olvidé mi contraseña" no llega. Verificar config de Resend (dominio `suecoconsophie.com` verificado + `RESEND_API_KEY` en secrets de Supabase + redirect URL `https://suecoconsophie.com/alumnos` permitida en Supabase Auth). Es problema de configuración, no de código.
+## ✅ Hecho y publicado
+- **Landing rediseñada** — menú superior, páginas Membresía / Plataforma / Sobre nosotros / Programas Intensivos, login split-screen, SEO en español.
+- **Egress de Supabase corregido** — logo (2,2 MB → ~11 KB) y fotos de "Sobre nosotros" optimizados y servidos desde Cloudflare. El plan Free ahora alcanza.
+- **Cambio a la cuenta nueva de Stripe** — links nuevos (399/mes y 1 071/3 meses), price IDs nuevos, webhook que acepta las DOS cuentas a la vez, secretos nuevos en Supabase, y el webhook blindado (reintento 503 + respaldo por suscripción si no puede verificar). Probado con cupón 100%.
+- **Sección de Videos** — tarjeta "🎬 Videos" (después de Logros). Secciones "Desde cero" (siempre disponibles) y "Básico" (drip: 1 video por semana desde que empieza el alumno). Tarjetas desplegables (título → descripción + "Ver video" → se reproduce inline). Admins ven todo desbloqueado.
 
-## Costos / infraestructura
-- **Reducir egress de Supabase (en progreso)** — el logo pesaba 2,2 MB y se servía desde Supabase en cada visita (causó el aviso de "grace period" del ciclo pasado). Se optimizó a ~11 KB y se movió al repo (Cloudflare). Pendiente: mover también las fotos `sophie-about.jpg`, `andree-about.jpg`, `sophie.jpg`, `andree.jpg` de Supabase Storage al repo, y borrar el logo gigante viejo del bucket `assets` de Supabase.
-- **Mantener plan gratis** — con el egress corregido, el plan Free (5 GB egress, 0,5 GB DB) es suficiente. Revisar el uso cada mes en el dashboard de Supabase.
+## 🔜 Pendiente (lo que falta)
 
-## Autenticación
-- **Integrar Auth nativa de Supabase** — evaluar usar los flujos/UI nativos de Supabase Auth (magic link, recuperación de contraseña, verificación de email) más adelante, para simplificar el sistema actual de `admin-ops` + Resend.
+### 1. Correo de "olvidé mi contraseña" (lo más importante)
+No llega el correo de recuperación. Es configuración de **Resend**, no de código:
+- ¿Dominio `suecoconsophie.com` verificado en Resend?
+- ¿`RESEND_API_KEY` bien puesta en los secrets de Supabase?
+- ¿`https://suecoconsophie.com/alumnos` está en las Redirect URLs permitidas de Supabase Auth?
 
-## Plataforma — mejoras de producto
-- **Juanita: audios (comprensión auditiva)** — añadir ejercicios de listening con audios a la herramienta de práctica Juanita.
-- **Webhook de Stripe** — redesplegar con el filtro de precios de curso (evita crear alumnos por pagos que no son de la membresía) y borrar el alumno "Sandy" creado por error.
+### 2. Confirmar el flujo de pago en condiciones normales
+- Hacer un **pago real pequeño** con el link nuevo y **reembolsarlo**, para confirmar que crea al alumno y le da acceso (la prueba del cupón se hizo durante un incidente de Supabase).
+- Borrar el alumno de prueba **"Sandy"** si sigue en la base.
 
-## Publicación pendiente
-- **Landing rediseñada (feature/landing-nuevo)** — menú superior, páginas de Membresía / Plataforma / Sobre nosotros / Programas Intensivos, login split-screen, SEO en español. Lista para hacer `git push origin main`.
+### 3. Juanita (herramienta de práctica)
+- Está en la rama `feature/juanita`, **sin publicar**. Decidir si se termina y se publica.
+- Más adelante: añadir **audios** (comprensión auditiva / listening).
+
+### 4. Auth nativa de Supabase (opcional, futuro)
+Evaluar usar los flujos nativos de Supabase Auth (magic link, recuperación, verificación de email) para simplificar el sistema actual de `admin-ops` + Resend.
+
+### 5. Mantenimiento
+- Revisar el **uso de Supabase** una vez al mes (que no se exceda el plan Free).
+- Nota: los correos (bienvenida/recuperación) aún usan el logo desde Supabase Storage, así que **no borres** `logosophie.jpg` del bucket, o se rompería la imagen de esos correos.
+
+## Ramas
+- `main` (producción, al día), `feature/juanita` (Juanita sin publicar), y otras ramas viejas: `feature/landing-nuevo`, `desarrollo`, `feature/unified-progress-system`, `juanita`, `hotfix/progress-sync`, `feature/videos`.
