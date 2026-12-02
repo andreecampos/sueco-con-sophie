@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Finanzas — Sueco con Sophie</title>
+<style>
+  :root{
+    --blue:#006AA7; --blue2:#00335A; --yellow:#FECC02; --ink:#0f1b25; --gray:#64748b;
+    --line:#e6e9ee; --bg:#eef3f7; --green:#16a34a; --greenbg:#eafaef; --red:#dc2626; --redbg:#fdeeee;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:860px;margin:0 auto;padding:0 0 60px}
+  .top{background:linear-gradient(135deg,var(--blue) 0%,var(--blue2) 100%);color:#fff;padding:18px 16px;display:flex;align-items:center;gap:12px}
+  .logo{width:42px;height:42px;border-radius:12px;background:#fff;color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px}
+  .top h1{font-size:17px;margin:0;font-weight:800}
+  .top p{margin:2px 0 0;font-size:12.5px;color:#cfe0ee}
+  .accent{height:4px;background:var(--yellow)}
+  .inner{padding:18px 16px}
+  h2{font-size:22px;font-weight:800;margin:2px 2px 2px;color:var(--blue2)}
+  .sub{color:var(--gray);font-size:13.5px;margin:0 2px 14px}
+  .month{display:flex;align-items:center;justify-content:center;gap:16px;margin:4px 0 16px}
+  .month button{border:1px solid var(--line);background:#fff;border-radius:999px;width:38px;height:38px;font-size:16px;cursor:pointer;color:var(--blue)}
+  .month .m{font-weight:800;font-size:16px;color:var(--blue2);min-width:170px;text-align:center}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px}
+  /* kpis */
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .kpi{padding:16px}
+  .kpi .l{font-size:12.5px;color:var(--gray);font-weight:600}
+  .kpi .n{font-size:24px;font-weight:800;margin-top:4px}
+  .kpi.ing .n{color:var(--green)} .kpi.gas .n{color:var(--red)} .kpi.net .n{color:var(--blue2)}
+  .kpi .vs{font-size:11.5px;margin-top:3px;font-weight:700}
+  .up{color:var(--green)} .down{color:var(--red)}
+  @media(max-width:640px){ .kpis{grid-template-columns:1fr} .kpi{display:flex;justify-content:space-between;align-items:center} .kpi .n{margin-top:0} }
+  /* listas */
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}
+  @media(max-width:640px){ .cols{grid-template-columns:1fr} }
+  .box{padding:16px}
+  .box h3{font-size:15px;font-weight:800;margin:0 0 10px;color:var(--blue2);display:flex;align-items:center;gap:7px}
+  .line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f3f6;font-size:14px}
+  .line:last-of-type{border-bottom:none}
+  .line .amt{font-weight:800}
+  .tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:10px;border-top:2px solid var(--line);font-weight:800;font-size:15px}
+  .addb{width:100%;margin-top:10px;border:1.5px dashed #c7d2dc;background:#fff;color:var(--blue);border-radius:10px;padding:10px;font-weight:700;font-size:13.5px;cursor:pointer}
+  /* grafico barras */
+  .chart{display:flex;align-items:flex-end;gap:10px;height:150px;padding:8px 4px 0}
+  .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%}
+  .bar .col{width:100%;max-width:40px;background:linear-gradient(180deg,var(--blue),#0b86cf);border-radius:8px 8px 0 0;margin-top:auto}
+  .bar .lb{font-size:11px;color:var(--gray);font-weight:600}
+  /* meta */
+  .goal{padding:16px;margin-bottom:14px}
+  .goalbar{height:12px;background:#eef1f4;border-radius:999px;overflow:hidden;margin:10px 0 8px}
+  .goalbar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),#4ade80);border-radius:999px}
+  .cheer{background:var(--greenbg);border:1px solid #c7ecd1;border-radius:12px;padding:12px 14px;color:#15703a;font-weight:700;font-size:14px;text-align:center}
+  .hint{color:#8a93a0;font-size:12.5px;text-align:center;margin-top:16px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><div class="logo">S</div><div><h1>Sueco con Sophie</h1><p>Panel de administración</p></div></div>
+  <div class="accent"></div>
+  <div class="inner">
+    <h2>Finanzas</h2>
+    <p class="sub">Controla tus ingresos y gastos. Cada fin de mes registras lo que ganaste y lo que gastaste.</p>
+
+    <div class="month">
+      <button>‹</button><div class="m">Diciembre 2026</div><button>›</button>
+    </div>
+
+    <!-- KPIs -->
+    <div class="kpis">
+      <div class="kpi ing card"><div class="l">Ingresos del mes</div><div class="n">15 900 kr</div><div class="vs up">▲ +12% vs noviembre</div></div>
+      <div class="kpi gas card"><div class="l">Gastos del mes</div><div class="n">1 014 kr</div><div class="vs down">▼ sin cambios</div></div>
+      <div class="kpi net card"><div class="l">Neto (ganancia)</div><div class="n">14 886 kr</div><div class="vs up">▲ tu mejor mes</div></div>
+    </div>
+
+    <!-- listas -->
+    <div class="cols">
+      <div class="box card">
+        <h3>💰 Ingresos por servicio</h3>
+        <div class="line"><span>Stripe — AS Coaching Group</span><span class="amt">12 400 kr</span></div>
+        <div class="line"><span>Mentoría / coaching individual</span><span class="amt">3 000 kr</span></div>
+        <div class="line"><span>Otros</span><span class="amt">500 kr</span></div>
+        <div class="tot"><span>Total ingresos</span><span>15 900 kr</span></div>
+        <button class="addb" onclick="alert('Demo: abre un formulario para registrar un ingreso (servicio, monto, mes).')">➕ Registrar ingreso</button>
+      </div>
+      <div class="box card">
+        <h3>🧾 Gastos</h3>
+        <div class="line"><span>Zoom</span><span class="amt">169 kr</span></div>
+        <div class="line"><span>Metricool</span><span class="amt">220 kr</span></div>
+        <div class="line"><span>Canva Pro</span><span class="amt">130 kr</span></div>
+        <div class="line"><span>Dominio / web</span><span class="amt">15 kr</span></div>
+        <div class="line"><span>Comisiones de Stripe</span><span class="amt">480 kr</span></div>
+        <div class="tot"><span>Total gastos</span><span>1 014 kr</span></div>
+        <button class="addb" onclick="alert('Demo: abre un formulario para registrar un gasto (Zoom, Metricool, Canva Pro, etc.).')">➕ Registrar gasto</button>
+      </div>
+    </div>
+
+    <!-- grafico -->
+    <div class="box card" style="margin-bottom:16px">
+      <h3>📈 Cómo vas creciendo (ingresos por mes)</h3>
+      <div class="chart">
+        <div class="bar"><div class="col" style="height:45%"></div><div class="lb">Jul</div></div>
+        <div class="bar"><div class="col" style="height:55%"></div><div class="lb">Ago</div></div>
+        <div class="bar"><div class="col" style="height:60%"></div><div class="lb">Sep</div></div>
+        <div class="bar"><div class="col" style="height:70%"></div><div class="lb">Oct</div></div>
+        <div class="bar"><div class="col" style="height:78%"></div><div class="lb">Nov</div></div>
+        <div class="bar"><div class="col" style="height:100%;background:linear-gradient(180deg,#16a34a,#4ade80)"></div><div class="lb">Dic</div></div>
+      </div>
+    </div>
+
+    <!-- meta -->
+    <div class="goal card">
+      <h3 style="margin:0 0 2px;font-size:15px;font-weight:800;color:var(--blue2)">🎯 Meta del mes: 15 000 kr</h3>
+      <div class="goalbar"><i style="width:100%"></i></div>
+      <div style="font-size:13px;color:var(--gray)">Llevas <b style="color:var(--blue2)">15 900 kr</b> de 15 000 kr</div>
+    </div>
+    <div class="cheer">¡Fantástico, Sophie! 🎉 Superaste tu meta del mes y es tu mejor mes hasta ahora.</div>
+
+    <div class="hint">💡 Cada fin de mes: mira tu Stripe y registra aquí tus ingresos y gastos. Así tienes el control y ves cómo crece tu negocio.<br>Prototipo con datos ficticios.</div>
+  </div>
+</div>
+</body>
+</html>
