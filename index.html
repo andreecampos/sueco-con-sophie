@@ -445,15 +445,15 @@
         </div>
         <p class="text-blue-100 text-xs mb-4">Cancela cuando quieras · Pago seguro con Stripe</p>
         <div class="space-y-2.5">
-          <div class="w-full text-left rounded-xl p-3.5 bg-yellow-50 text-gray-800 flex items-center justify-between border-2 border-yellow-400 ring-2 ring-yellow-300 shadow-md relative">
+          <button type="button" onclick="selectPlan('3m');showView('membresia')" class="w-full text-left rounded-xl p-3.5 bg-yellow-50 text-gray-800 flex items-center justify-between border-2 border-yellow-400 ring-2 ring-yellow-300 shadow-md relative hover:ring-yellow-400 transition-all cursor-pointer">
             <span class="absolute -top-2 right-3 text-[9px] font-black px-2 py-0.5 rounded-full" style="background:#FECC02; color:#00335A;">MÁS POPULAR</span>
             <div><div class="flex items-center gap-2"><span class="font-black">3 meses</span><span class="text-[10px] font-bold text-green-700 bg-green-100 px-2 py-0.5 rounded-full">AHORRA 10%</span></div><div class="text-xs text-gray-500 mt-0.5">Total 1 071 kr · cada 3 meses</div></div>
             <div class="text-right flex-shrink-0"><div class="font-black text-swe-blue text-xl leading-none">357</div><div class="text-[11px] text-gray-500">kr/mes</div></div>
-          </div>
-          <div class="w-full text-left rounded-xl p-3.5 bg-white text-gray-800 flex items-center justify-between border-2 border-gray-200">
+          </button>
+          <button type="button" onclick="selectPlan('1m');showView('membresia')" class="w-full text-left rounded-xl p-3.5 bg-white text-gray-800 flex items-center justify-between border-2 border-gray-200 hover:border-swe-blue transition-all cursor-pointer">
             <div><div class="font-black">Mensual</div><div class="text-xs text-gray-500 mt-0.5">Cancela cuando quieras</div></div>
             <div class="text-right flex-shrink-0"><div class="font-black text-gray-800 text-xl leading-none"><span id="landing-price-1m">399</span></div><div class="text-[11px] text-gray-500">kr/mes</div></div>
-          </div>
+          </button>
         </div>
         <button onclick="showView('membresia')" class="w-full mt-4 rounded-xl py-3.5 font-black" style="background:#FECC02; color:#00335A; border:none; cursor:pointer; font-family:inherit; font-size:1.05rem;">Regístrate aquí →</button>
       </div>
@@ -544,25 +544,35 @@
       </div>
     </div>
   </nav>
-  <!-- HERO azul (pantalla completa) -->
-  <div style="background:linear-gradient(160deg,#013a5e 0%,#00243c 100%);color:#fff;padding:52px 20px 68px;">
-    <div class="max-w-3xl mx-auto text-center">
-      <h1 class="text-3xl sm:text-4xl font-black mb-6 leading-tight">Nuestras membresías y precios</h1>
-      <p class="text-blue-100 text-sm sm:text-base leading-relaxed mb-4">Aprende y pierde el miedo a hablar sueco.</p>
-      <p class="text-blue-100 text-sm sm:text-base leading-relaxed mb-4">Aprender sueco es una inversión en tu futuro, tu confianza, tus oportunidades laborales y una mejor calidad de vida en Suecia.</p>
-      <p class="text-blue-100 text-sm sm:text-base leading-relaxed">Sin permanencia y sin plazo de cancelación. Cancela cuando quieras.</p>
-    </div>
+  <!-- Encabezado simple -->
+  <div class="max-w-3xl mx-auto text-center px-4 pt-10 sm:pt-12 pb-2">
+    <div class="text-4xl mb-3">🇸🇪</div>
+    <h1 class="text-2xl sm:text-3xl font-black text-gray-900 leading-tight">Estás a un paso de estudiar con Sueco con Sophie</h1>
+    <p class="text-gray-500 text-base sm:text-lg mt-3 leading-relaxed">Regístrate, elige tu plan y empieza hoy mismo.</p>
   </div>
 
-  <div class="max-w-4xl mx-auto px-4 pb-2">
+  <div class="max-w-4xl mx-auto px-4 pb-2 pt-6">
+
+    <!-- RESEÑAS (testimonios) -->
+    <div id="membresia-reviews-wrap" class="mb-8">
+      <div class="flex items-center justify-between mb-3 px-1">
+        <h3 class="font-black text-gray-800 text-base sm:text-lg">Lo que dicen nuestros alumnos</h3>
+        <button onclick="goResenasFromLanding()" class="text-swe-blue text-sm font-bold hover:underline">Ver todas →</button>
+      </div>
+      <div id="membresia-reviews" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <div id="membresia-reviews-nav" class="hidden items-center justify-center gap-3 mt-4">
+        <button onclick="membresiaReviewsPage(-1)" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-swe-blue font-black shadow-sm hover:bg-blue-50" aria-label="Anteriores">‹</button>
+        <span id="membresia-reviews-dots" class="text-xs text-gray-500 font-medium"></span>
+        <button onclick="membresiaReviewsPage(1)" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-swe-blue font-black shadow-sm hover:bg-blue-50" aria-label="Siguientes">›</button>
+      </div>
+    </div>
 
     <!-- ══════════ FORMULARIO DE INSCRIPCIÓN ══════════ -->
-    <div class="max-w-xl mx-auto -mt-10 relative z-10">
+    <div class="max-w-xl mx-auto mb-10">
       <div class="bg-white rounded-2xl shadow-xl border border-gray-100 p-6 sm:p-7">
         <div class="text-center mb-5">
-          <div class="text-2xl mb-1">🇸🇪</div>
-          <h2 class="text-xl sm:text-2xl font-black text-gray-900 leading-tight">Estás a un paso de estudiar con Sueco con Sophie</h2>
-          <p class="text-gray-500 text-sm mt-2">Completa tus datos para registrarte. Es rápido y sencillo.</p>
+          <h2 class="text-xl sm:text-2xl font-black text-gray-900 leading-tight">Regístrate aquí</h2>
+          <p class="text-gray-500 text-base mt-2">Completa tus datos. Es rápido y sencillo.</p>
         </div>
 
         <!-- Paso 1: horario -->
@@ -599,20 +609,6 @@
       </div>
     </div>
 
-    <!-- RESEÑAS (entre el texto y los precios) -->
-    <div id="membresia-reviews-wrap" class="mt-10 mb-8">
-      <div class="flex items-center justify-between mb-3 px-1">
-        <h3 class="font-black text-gray-800 text-sm sm:text-base">Lo que dicen nuestros alumnos</h3>
-        <button onclick="goResenasFromLanding()" class="text-swe-blue text-xs font-bold hover:underline">Ver todas →</button>
-      </div>
-      <div id="membresia-reviews" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      <div id="membresia-reviews-nav" class="hidden items-center justify-center gap-3 mt-4">
-        <button onclick="membresiaReviewsPage(-1)" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-swe-blue font-black shadow-sm hover:bg-blue-50" aria-label="Anteriores">‹</button>
-        <span id="membresia-reviews-dots" class="text-xs text-gray-500 font-medium"></span>
-        <button onclick="membresiaReviewsPage(1)" class="w-9 h-9 rounded-full bg-white border border-gray-200 text-swe-blue font-black shadow-sm hover:bg-blue-50" aria-label="Siguientes">›</button>
-      </div>
-    </div>
-
     <!-- TARJETAS DE PRECIOS -->
     <div id="membresia-precios" class="grid md:grid-cols-2 gap-5 items-stretch">
 
@@ -638,29 +634,17 @@
     </div>
     <p class="text-center text-[11px] text-gray-400 mt-4">Pago seguro con Stripe · Sin permanencia · Cancela cuando quieras</p>
 
-    <!-- ¿CÓMO EMPIEZO? (3 pasos) -->
-    <div class="mt-10">
-      <h3 class="text-center font-black text-gray-800 text-lg mb-1">¿Cómo empiezo?</h3>
-      <p class="text-center text-sm text-gray-500 mb-5">En 3 pasos simples.</p>
-      <div class="grid md:grid-cols-3 gap-4">
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center">
-          <div class="w-9 h-9 mx-auto rounded-full text-white font-black flex items-center justify-center mb-3" style="background:#006AA7;">1</div>
-          <div class="text-3xl mb-2">💳</div>
-          <div class="font-bold text-gray-800 text-sm mb-1">Elige tu plan y paga</div>
-          <p class="text-xs text-gray-500 leading-relaxed">Pago seguro con tarjeta. Escoge el plan que más te convenga.</p>
+    <!-- QUÉ PASA DESPUÉS DE PAGAR -->
+    <div class="bg-white rounded-2xl p-6 sm:p-7 shadow border border-gray-100 mt-8">
+      <h3 class="font-black text-gray-900 text-lg sm:text-xl mb-4 text-center">¿Qué pasa después de pagar?</h3>
+      <div class="flex flex-col sm:flex-row gap-4">
+        <div class="flex items-start gap-3 flex-1 bg-blue-50 rounded-xl p-4">
+          <div class="text-2xl flex-shrink-0">📚</div>
+          <p class="text-base text-gray-700 leading-relaxed"><strong>Acceso inmediato</strong> a la plataforma: puedes empezar a estudiar al instante con todo el contenido.</p>
         </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center">
-          <div class="w-9 h-9 mx-auto rounded-full text-white font-black flex items-center justify-center mb-3" style="background:#006AA7;">2</div>
-          <div class="text-3xl mb-2">📧</div>
-          <div class="font-bold text-gray-800 text-sm mb-1">Recibe tu acceso</div>
-          <p class="text-xs text-gray-500 leading-relaxed">Te llega un correo para crear tu contraseña y entrar a la plataforma al instante.</p>
-        </div>
-        <div class="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 text-center">
-          <div class="w-9 h-9 mx-auto rounded-full text-white font-black flex items-center justify-center mb-3" style="background:#006AA7;">3</div>
-          <div class="text-3xl mb-2">💬</div>
-          <div class="font-bold text-gray-800 text-sm mb-1">Únete a tu grupo</div>
-          <p class="text-xs text-gray-500 leading-relaxed mb-3">Escríbenos por WhatsApp y te agregamos al grupo de tu nivel.</p>
-          <a href="https://wa.me/46769184251?text=Hola%2C%20acabo%20de%20realizar%20mi%20pago%20y%20quiero%20unirme%20al%20grupo%20de%20mi%20nivel" target="_blank" rel="noopener" class="inline-flex items-center gap-1.5 bg-green-500 text-white px-4 py-2 rounded-xl font-bold text-xs hover:bg-green-600 transition-colors">Escríbenos por WhatsApp</a>
+        <div class="flex items-start gap-3 flex-1 bg-green-50 rounded-xl p-4">
+          <div class="text-2xl flex-shrink-0">💬</div>
+          <p class="text-base text-gray-700 leading-relaxed"><strong>Sophie te contacta por WhatsApp</strong> y te agrega al grupo de tu horario.</p>
         </div>
       </div>
     </div>
