@@ -7,7 +7,7 @@
 <style>
   :root{
     --blue:#006AA7; --blue2:#00335A; --yellow:#FECC02; --ink:#0f1b25; --gray:#64748b;
-    --line:#e6e9ee; --bg:#f3f6f9; --green:#16a34a; --greenbg:#eafaef; --red:#dc2626; --redbg:#fdeeee;
+    --line:#e6e9ee; --bg:#eef3f7; --green:#16a34a; --red:#dc2626; --purple:#6d5efc; --violetbg:#eef0ff;
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased}
@@ -17,54 +17,80 @@
   .top h1{font-size:16px;margin:0;font-weight:800}.top p{margin:2px 0 0;font-size:12px;color:#cfe0ee}
   .accent{height:4px;background:var(--yellow)}
   .inner{padding:18px 16px}
-  .htitle{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
   h2{font-size:22px;font-weight:800;margin:0;color:var(--blue2)}
-  .sub{color:var(--gray);font-size:13px;margin:4px 0 0}
-  .acts{display:flex;gap:8px;flex-wrap:wrap}
+  .sub{color:var(--gray);font-size:13px;margin:4px 0 14px}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
   .btn{border:none;border-radius:11px;padding:11px 15px;font-weight:700;font-size:13.5px;cursor:pointer}
-  .btn.ing{background:var(--green);color:#fff}.btn.gas{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}
+  .btn.ing{background:var(--green);color:#fff}
+  .btn.gas{background:#fff;color:var(--red);border:1.5px solid #f3c2c2}
+  .btn.ai{background:var(--purple);color:#fff}
+  .btn.obj{background:#fff;color:var(--blue2);border:1.5px solid #cdd7e0}
   .card{background:#fff;border:1px solid var(--line);border-radius:16px}
-  /* aviso */
   .remind{background:#fff7db;border:1px solid #f1dd8f;border-radius:14px;padding:13px 16px;display:flex;align-items:center;gap:12px;margin-bottom:16px}
   .remind .t{font-size:13.5px;color:#7a5e00;font-weight:600;flex:1}
   .remind button{background:var(--blue);color:#fff;border:none;border-radius:10px;padding:9px 14px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
-  /* kpis año */
-  .yearbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-  .yearbar .lbl{font-size:13px;color:var(--gray);font-weight:600}
-  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
-  .kpi{padding:15px}
-  .kpi .l{font-size:12px;color:var(--gray);font-weight:600}
-  .kpi .n{font-size:23px;font-weight:800;margin-top:3px}
+  .hero{display:grid;grid-template-columns:auto 1fr;gap:18px;align-items:center;padding:18px;margin-bottom:16px;background:linear-gradient(135deg,#0b2a45,#00335A);color:#fff;border:none}
+  @media(max-width:560px){.hero{grid-template-columns:1fr;text-align:center;justify-items:center}}
+  .ring{position:relative;width:132px;height:132px}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .pct{font-size:28px;font-weight:800}.ring .ml{font-size:10px;color:#9cc3dd;text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .hero .r .ht{font-size:12px;color:#9cc3dd;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .hero .r .hn{font-size:30px;font-weight:800;margin:2px 0}
+  .hero .goal{font-size:13px;color:#cfe0ee;margin-top:6px}
+  .hero .goal a{color:var(--yellow);font-weight:700;text-decoration:none;cursor:pointer}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px}
+  .kpi{padding:14px}.kpi .l{font-size:12px;color:var(--gray);font-weight:600}.kpi .n{font-size:21px;font-weight:800;margin-top:3px}
   .kpi.ing .n{color:var(--green)}.kpi.gas .n{color:var(--red)}.kpi.net .n{color:var(--blue2)}
-  @media(max-width:620px){.kpis{grid-template-columns:1fr}.kpi{display:flex;justify-content:space-between;align-items:center}.kpi .n{margin-top:0}}
-  /* grafico */
-  .chartbox{padding:16px;margin-bottom:18px}
+  @media(max-width:560px){.kpis{grid-template-columns:1fr}.kpi{display:flex;justify-content:space-between;align-items:center}.kpi .n{margin-top:0}}
+  .yearbox{padding:16px;margin-bottom:16px}
+  .yr-row{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--gray);font-weight:600}
+  .yr-row b{color:var(--blue2);font-size:15px}
+  .ybar{height:12px;background:#eef1f4;border-radius:999px;overflow:hidden;margin:9px 0 6px}
+  .ybar i{display:block;height:100%;background:linear-gradient(90deg,var(--blue),#0bbfd6);border-radius:999px}
+  .chartbox{padding:16px;margin-bottom:16px}
   .chartbox h3{font-size:14px;font-weight:800;margin:0 0 4px;color:var(--blue2)}
   .chartbox .hh{font-size:12px;color:var(--gray);margin:0 0 14px}
-  .chart{display:flex;align-items:flex-end;gap:8px;height:160px}
+  .chart{display:flex;align-items:flex-end;gap:8px;height:150px}
   .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;height:100%;cursor:pointer}
-  .bar .col{width:100%;max-width:44px;background:#cfe0ee;border-radius:8px 8px 0 0;margin-top:auto;transition:background .12s;position:relative}
-  .bar:hover .col{background:#9cc3dd}
+  .bar .col{width:100%;max-width:42px;background:#cfe0ee;border-radius:8px 8px 0 0;margin-top:auto;transition:.12s;position:relative}
+  .bar:hover .col{filter:brightness(.92)}
   .bar.sel .col{background:linear-gradient(180deg,var(--blue),#0b86cf)}
-  .bar .lb{font-size:11.5px;color:var(--gray);font-weight:700}
-  .bar.sel .lb{color:var(--blue)}
-  .bar .tip{position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--blue2);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .12s}
+  .bar .col.goal{background:linear-gradient(180deg,var(--green),#4ade80)}
+  .bar .lb{font-size:11.5px;color:var(--gray);font-weight:700}.bar.sel .lb{color:var(--blue)}
+  .bar .tip{position:absolute;top:-28px;left:50%;transform:translateX(-50%);background:var(--blue2);color:#fff;font-size:11px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:.12s}
   .bar:hover .tip{opacity:1}
-  /* detalle del mes */
-  .detail h3{font-size:16px;font-weight:800;color:var(--blue2);margin:0 0 12px}
-  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-  @media(max-width:620px){.cols{grid-template-columns:1fr}}
-  .box{padding:16px}
-  .box .bh{font-size:14px;font-weight:800;margin:0 0 10px;color:var(--blue2)}
-  .line{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f1f3f6;font-size:14px}
+  .detail h3{font-size:16px;font-weight:800;color:var(--blue2);margin:0 0 4px}
+  .cmp{font-size:12.5px;font-weight:700;margin:0 0 12px}.up{color:var(--green)}.down{color:var(--red)}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:560px){.cols{grid-template-columns:1fr}}
+  .box{padding:16px}.box .bh{font-size:14px;font-weight:800;margin:0 0 10px;color:var(--blue2);display:flex;justify-content:space-between;align-items:center}
+  .editlink{font-size:12px;color:var(--blue);font-weight:700;cursor:pointer}
+  .line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #f1f3f6;font-size:14px}
   .line:last-of-type{border-bottom:none}
-  .line .amt{font-weight:800}
-  .line .x{color:#c3ccd6;cursor:pointer;font-size:13px;margin-left:8px}
+  .line .tag{font-size:10px;font-weight:800;color:var(--purple);background:var(--violetbg);padding:2px 7px;border-radius:999px;margin-left:7px}
+  .line .amt{font-weight:800}.line .x{color:#c3ccd6;cursor:pointer;font-size:13px;margin-left:8px}
   .empty{color:#9aa1ab;font-size:13px;padding:10px 0;text-align:center}
+  .empty a{color:var(--blue);font-weight:700;cursor:pointer}
   .tot{display:flex;justify-content:space-between;margin-top:8px;padding-top:10px;border-top:2px solid var(--line);font-weight:800;font-size:15px}
   .netrow{display:flex;justify-content:space-between;align-items:center;background:#f1f8fc;border:1px solid #d6e9f4;border-radius:12px;padding:12px 16px;margin-top:14px;font-weight:800}
   .netrow .big{font-size:20px;color:var(--blue2)}
   .hint{color:#8a93a0;font-size:12px;text-align:center;margin-top:16px;line-height:1.5}
+  /* modales */
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,30,55,.5);z-index:50;align-items:center;justify-content:center;padding:16px}
+  .overlay.on{display:flex}
+  .modal{background:#fff;border-radius:18px;max-width:440px;width:100%;padding:20px;max-height:90vh;overflow:auto}
+  .modal h3{margin:0 0 14px;font-size:19px;color:var(--blue2)}
+  .modal label{display:block;font-size:13px;font-weight:700;color:var(--blue2);margin:12px 0 5px}
+  .modal input{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px 13px;font-size:15px;font-family:inherit;outline:none}
+  .modal input:focus{border-color:var(--blue)}
+  .mrow{display:flex;gap:10px;margin-top:18px}
+  .mrow button{flex:1;border:none;border-radius:12px;padding:13px;font-weight:700;font-size:14px;cursor:pointer}
+  .mrow .save{background:var(--blue);color:#fff}.mrow .cancel{background:#eef1f4;color:var(--gray)}
+  .ai-msg{font-size:14px;color:#232347;line-height:1.55;padding:10px 0;border-bottom:1px solid #eef0f6}
+  .ai-msg:last-of-type{border-bottom:none}
+  .ai-msg .es{display:block;color:#8a8aa8;font-size:12px;margin-top:2px}
+  .ai-concl{background:var(--violetbg);border:1px solid #d9ddff;border-radius:12px;padding:14px;margin-top:14px;font-size:14px;color:#2b2b57;line-height:1.5}
+  .ai-concl b{color:#3d33c9}
 </style>
 </head>
 <body>
@@ -73,42 +99,61 @@
   <div class="accent"></div>
   <div class="inner">
 
-    <div class="htitle">
-      <div><h2>Finanzas</h2><p class="sub">Tu caja chica: registra a mano tus ingresos y gastos cada mes. No sustituye a la contabilidad oficial.</p></div>
-      <div class="acts">
-        <button class="btn ing" onclick="regIngreso()">➕ Registrar ingreso</button>
-        <button class="btn gas" onclick="regGasto()">➕ Registrar gasto</button>
+    <h2>Finanzas</h2>
+    <p class="sub">Tu caja chica: registra a mano tus ingresos y gastos. No sustituye a la contabilidad oficial.</p>
+    <div class="acts">
+      <button class="btn ing" onclick="regIngreso()">➕ Registrar ingreso</button>
+      <button class="btn gas" onclick="regGasto()">➕ Registrar gasto</button>
+      <button class="btn ai" onclick="openAI()">🤖 Análisis</button>
+      <button class="btn obj" onclick="openObj()">🎯 Objetivos</button>
+    </div>
+
+    <div class="remind"><div class="t">📅 ¿Ya registraste <b>noviembre</b>? Entra a Stripe, mira lo que te pagaron y regístralo aquí.</div><button onclick="selMes('Nov')">Ir a noviembre</button></div>
+
+    <div class="hero card">
+      <div class="ring">
+        <svg viewBox="0 0 120 120" width="132" height="132">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="12"/>
+          <circle id="ring" cx="60" cy="60" r="52" fill="none" stroke="#FECC02" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/>
+        </svg>
+        <div class="mid"><div class="pct" id="ring-pct">0%</div><div class="ml">de tu meta</div></div>
+      </div>
+      <div class="r">
+        <div class="ht" id="hero-mes">Diciembre 2026</div>
+        <div class="hn" id="hero-ing">0 kr</div>
+        <div class="goal">Meta mensual: <b id="hero-goal">15 000 kr</b> · <a onclick="openObj()">✏️ cambiar</a></div>
       </div>
     </div>
 
-    <div class="remind" id="remind">
-      <div class="t">📅 ¿Ya registraste <b>noviembre</b>? Entra a Stripe, mira lo que te pagaron y regístralo aquí.</div>
-      <button onclick="selMes('Nov'); regIngreso();">Registrar ahora</button>
+    <div class="kpis">
+      <div class="kpi ing card"><div class="l">Ingresos del mes</div><div class="n" id="m-ing">0 kr</div></div>
+      <div class="kpi gas card"><div class="l">Gastos del mes</div><div class="n" id="m-gas">0 kr</div></div>
+      <div class="kpi net card"><div class="l">Ganancia</div><div class="n" id="m-net">0 kr</div></div>
     </div>
 
-    <div class="yearbar"><span class="lbl">Resumen del año <b style="color:var(--blue2)">2026</b></span></div>
-    <div class="kpis">
-      <div class="kpi ing card"><div class="l">Ingresos del año</div><div class="n" id="y-ing">—</div></div>
-      <div class="kpi gas card"><div class="l">Gastos del año</div><div class="n" id="y-gas">—</div></div>
-      <div class="kpi net card"><div class="l">Ganancia (neto)</div><div class="n" id="y-net">—</div></div>
+    <div class="yearbox card">
+      <div class="yr-row"><span>🏆 Objetivo del año 2026</span><span><b id="y-ing">0 kr</b> de <span id="y-goal">160 000 kr</span></span></div>
+      <div class="ybar"><i id="ybar" style="width:0%"></i></div>
+      <div class="yr-row" style="font-size:12px"><span id="y-pct">0%</span><span id="y-proj">Proyección: — kr</span></div>
     </div>
 
     <div class="chartbox card">
       <h3>📈 Ingresos por mes</h3>
-      <p class="hh">Toca un mes para ver el detalle y registrar en él.</p>
+      <p class="hh">Toca un mes para ver y <b>editar</b> su ingreso. Verde = alcanzaste tu meta.</p>
       <div class="chart" id="chart"></div>
     </div>
 
     <div class="detail">
       <h3 id="d-title">Detalle de Diciembre</h3>
+      <div class="cmp" id="d-cmp"></div>
       <div class="cols">
         <div class="box card">
-          <div class="bh">💰 Ingresos por servicio</div>
+          <div class="bh"><span>💰 Ingreso del mes</span><span class="editlink" onclick="regIngreso()">✏️ Editar</span></div>
           <div id="d-ing"></div>
           <div class="tot"><span>Total ingresos</span><span id="d-ing-tot">0 kr</span></div>
         </div>
         <div class="box card">
-          <div class="bh">🧾 Gastos</div>
+          <div class="bh"><span>🧾 Gastos</span><span class="editlink" onclick="regGasto()">➕ Agregar</span></div>
           <div id="d-gas"></div>
           <div class="tot"><span>Total gastos</span><span id="d-gas-tot">0 kr</span></div>
         </div>
@@ -116,73 +161,128 @@
       <div class="netrow"><span>Ganancia de <span id="d-mes">diciembre</span></span><span class="big" id="d-net">0 kr</span></div>
     </div>
 
-    <div class="hint">Todo manual: nada automatizado. Así tienes el control real de cuánto ganas y cuánto inviertes.<br>Prototipo con datos ficticios.</div>
+    <div class="hint">Todo manual, nada automatizado. Los gastos <b>mensuales</b> se cargan solos cada mes; los de <b>una vez</b> los agregas a mano.<br>Prototipo con datos ficticios.</div>
   </div>
 </div>
 
-<script>
-const MESES = ['Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
-const MESNOM = {Jun:'junio',Jul:'julio',Ago:'agosto',Sep:'septiembre',Oct:'octubre',Nov:'noviembre',Dic:'diciembre'};
-// Datos de demostración (los registra Sophie a mano)
-let data = {
-  Jun:{ing:[{s:'Plan mensual (399)',m:5600},{s:'Plan 3 meses',m:2500}], gas:[{c:'Metricool',m:220},{c:'Canva Pro',m:130}]},
-  Jul:{ing:[{s:'Plan mensual (399)',m:6300},{s:'Plan 3 meses',m:3000}], gas:[{c:'Metricool',m:220},{c:'Zoom',m:169}]},
-  Ago:{ing:[{s:'Plan mensual (399)',m:6800},{s:'Intensivos',m:4000}], gas:[{c:'Metricool',m:220},{c:'Publicidad',m:800}]},
-  Sep:{ing:[{s:'Plan mensual (399)',m:7200},{s:'Mentoría individual',m:3000}], gas:[{c:'Metricool',m:220},{c:'Canva Pro',m:130}]},
-  Oct:{ing:[{s:'Plan mensual (399)',m:8000},{s:'Plan 3 meses',m:3570}], gas:[{c:'Metricool',m:220},{c:'Comisiones Stripe',m:380}]},
-  Nov:{ing:[], gas:[]},   // ← mes que falta registrar
-  Dic:{ing:[{s:'Stripe — AS Coaching Group',m:12400},{s:'Mentoría individual',m:3000},{s:'Otros',m:500}], gas:[{c:'Metricool',m:220},{c:'Canva Pro',m:130},{c:'Zoom',m:169},{c:'Comisiones Stripe',m:480},{c:'Dominio / web',m:15}]},
-};
-let sel = 'Dic';
-const fmt = n => n.toLocaleString('sv-SE').replace(/ /g,' ') + ' kr';
-const sum = a => a.reduce((t,x)=>t+(x.m||x.monto||0),0);
-const ingOf = k => sum(data[k].ing);
-const gasOf = k => sum(data[k].gas);
+<!-- MODAL: Objetivos -->
+<div class="overlay" id="mObj"><div class="modal">
+  <h3>🎯 Mis objetivos</h3>
+  <label>Meta de ingresos por mes (kr)</label>
+  <input id="g-month" type="number" inputmode="numeric">
+  <label>Objetivo del año (kr)</label>
+  <input id="g-year" type="number" inputmode="numeric">
+  <div class="mrow"><button class="cancel" onclick="closeM('mObj')">Cancelar</button><button class="save" onclick="saveObj()">Guardar</button></div>
+</div></div>
 
+<!-- MODAL: Análisis -->
+<div class="overlay" id="mAI"><div class="modal">
+  <h3>🤖 Análisis — <span id="ai-mes" style="font-weight:800"></span></h3>
+  <div id="ai-body"></div>
+  <div class="mrow"><button class="save" onclick="closeM('mAI')">Entendido</button></div>
+</div></div>
+
+<script>
+const MESES=['Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const NOM={Jun:'junio',Jul:'julio',Ago:'agosto',Sep:'septiembre',Oct:'octubre',Nov:'noviembre',Dic:'diciembre'};
+let goalMonth=15000, goalYear=160000;
+let recurring=[{c:'Metricool',m:220},{c:'Canva Pro',m:130},{c:'Zoom',m:169}];
+let d2026={Jun:{ing:8100,extra:[]},Jul:{ing:9300,extra:[{c:'Publicidad',m:800}]},Ago:{ing:10800,extra:[]},Sep:{ing:10200,extra:[]},Oct:{ing:11570,extra:[{c:'Comisiones Stripe',m:380}]},Nov:{ing:0,extra:[]},Dic:{ing:15900,extra:[{c:'Comisiones Stripe',m:480}]}};
+let d2025={Jun:5200,Jul:6000,Ago:7800,Sep:9000,Oct:9500,Nov:10000,Dic:11000};
+let sel='Dic';
+const recM=()=>recurring.reduce((t,x)=>t+x.m,0);
+const fmt=n=>Math.round(n).toLocaleString('sv-SE').replace(/ /g,' ')+' kr';
+const ingOf=k=>d2026[k].ing;
+const gasOf=k=>recM()+d2026[k].extra.reduce((t,x)=>t+x.m,0);
+const yearIng=()=>MESES.reduce((t,k)=>t+ingOf(k),0);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+function projection(){const r=MESES.filter(k=>ingOf(k)>0);if(!r.length)return 0;return r.reduce((t,k)=>t+ingOf(k),0)/r.length*12;}
+
+function renderHero(){
+  const ing=ingOf(sel), pct=Math.min(100,Math.round(ing/goalMonth*100));
+  const c=document.getElementById('ring');
+  c.style.strokeDashoffset=326.7*(1-Math.min(1,ing/goalMonth));
+  c.style.stroke= ing>=goalMonth?'#4ade80':'#FECC02';
+  document.getElementById('ring-pct').textContent=pct+'%';
+  document.getElementById('hero-mes').textContent=cap(NOM[sel])+' 2026';
+  document.getElementById('hero-ing').textContent=fmt(ing);
+  document.getElementById('hero-goal').textContent=fmt(goalMonth);
+}
+function renderKpis(){
+  document.getElementById('m-ing').textContent=fmt(ingOf(sel));
+  document.getElementById('m-gas').textContent=fmt(gasOf(sel));
+  document.getElementById('m-net').textContent=fmt(ingOf(sel)-gasOf(sel));
+}
 function renderYear(){
-  let ti=0,tg=0; MESES.forEach(k=>{ ti+=ingOf(k); tg+=gasOf(k); });
-  document.getElementById('y-ing').textContent = fmt(ti);
-  document.getElementById('y-gas').textContent = fmt(tg);
-  document.getElementById('y-net').textContent = fmt(ti-tg);
+  const yi=yearIng(), pct=Math.min(100,Math.round(yi/goalYear*100));
+  document.getElementById('y-ing').textContent=fmt(yi);
+  document.getElementById('y-goal').textContent=fmt(goalYear);
+  document.getElementById('ybar').style.width=pct+'%';
+  document.getElementById('y-pct').textContent=pct+'% del objetivo';
+  document.getElementById('y-proj').textContent='Proyección a fin de año: '+fmt(projection());
 }
 function renderChart(){
-  const max = Math.max(1, ...MESES.map(ingOf));
-  document.getElementById('chart').innerHTML = MESES.map(k=>{
-    const v = ingOf(k); const h = Math.round(v/max*100);
-    return '<div class="bar '+(k===sel?'sel':'')+'" onclick="selMes(\''+k+'\')">'
-      + '<div class="col" style="height:'+Math.max(h,3)+'%"><span class="tip">'+fmt(v)+'</span></div>'
-      + '<div class="lb">'+k+'</div></div>';
+  const max=Math.max(1,...MESES.map(ingOf));
+  document.getElementById('chart').innerHTML=MESES.map(k=>{
+    const v=ingOf(k),h=Math.round(v/max*100),goal=v>=goalMonth;
+    return '<div class="bar '+(k===sel?'sel':'')+'" onclick="selMes(\''+k+'\')"><div class="col '+(goal?'goal':'')+'" style="height:'+Math.max(h,3)+'%"><span class="tip">'+fmt(v)+'</span></div><div class="lb">'+k+'</div></div>';
   }).join('');
 }
 function renderDetail(){
-  const d = data[sel];
-  document.getElementById('d-title').textContent = 'Detalle de '+MESNOM[sel].charAt(0).toUpperCase()+MESNOM[sel].slice(1);
-  document.getElementById('d-mes').textContent = MESNOM[sel];
-  const ingBox = document.getElementById('d-ing');
-  ingBox.innerHTML = d.ing.length ? d.ing.map((x,i)=>'<div class="line"><span>'+x.s+'</span><span><span class="amt">'+fmt(x.m)+'</span><span class="x" onclick="delItem(\'ing\','+i+')">✕</span></span></div>').join('') : '<div class="empty">Aún no has registrado ingresos este mes.</div>';
-  const gasBox = document.getElementById('d-gas');
-  gasBox.innerHTML = d.gas.length ? d.gas.map((x,i)=>'<div class="line"><span>'+x.c+'</span><span><span class="amt">'+fmt(x.m)+'</span><span class="x" onclick="delItem(\'gas\','+i+')">✕</span></span></div>').join('') : '<div class="empty">Sin gastos registrados este mes.</div>';
-  document.getElementById('d-ing-tot').textContent = fmt(ingOf(sel));
-  document.getElementById('d-gas-tot').textContent = fmt(gasOf(sel));
-  document.getElementById('d-net').textContent = fmt(ingOf(sel)-gasOf(sel));
+  document.getElementById('d-title').textContent='Detalle de '+cap(NOM[sel]);
+  document.getElementById('d-mes').textContent=NOM[sel];
+  const ly=d2025[sel]||0, cur=ingOf(sel);
+  let cmp='';
+  if(cur>0&&ly>0){const diff=Math.round((cur-ly)/ly*100);cmp=diff>=0?'<span class="up">▲ +'+diff+'% vs '+NOM[sel]+' 2025</span>':'<span class="down">▼ '+diff+'% vs '+NOM[sel]+' 2025</span>';}
+  else if(cur>0){cmp='<span class="up">Nuevo registro</span>';}
+  document.getElementById('d-cmp').innerHTML=cmp;
+  document.getElementById('d-ing').innerHTML=cur>0?'<div class="line"><span>Ingreso registrado</span><span class="amt">'+fmt(cur)+'</span></div>':'<div class="empty">Sin registrar. <a onclick="regIngreso()">Registrar ingreso</a></div>';
+  let g=recurring.map(x=>'<div class="line"><span>'+x.c+'<span class="tag">mensual</span></span><span class="amt">'+fmt(x.m)+'</span></div>').join('');
+  g+=d2026[sel].extra.map((x,i)=>'<div class="line"><span>'+x.c+'</span><span><span class="amt">'+fmt(x.m)+'</span><span class="x" onclick="d2026[sel].extra.splice('+i+',1);renderAll()">✕</span></span></div>').join('');
+  document.getElementById('d-gas').innerHTML=g;
+  document.getElementById('d-ing-tot').textContent=fmt(cur);
+  document.getElementById('d-gas-tot').textContent=fmt(gasOf(sel));
+  document.getElementById('d-net').textContent=fmt(cur-gasOf(sel));
 }
-function renderAll(){ renderYear(); renderChart(); renderDetail(); }
-function selMes(k){ sel=k; renderAll(); }
+function renderAll(){renderHero();renderKpis();renderYear();renderChart();renderDetail();}
+function selMes(k){sel=k;renderAll();}
 function regIngreso(){
-  const s = prompt('¿De qué servicio? (ej. Plan mensual, Plan 3 meses, Intensivos, Mentoría, Stripe — AS Coaching Group)');
-  if(!s) return;
-  const m = parseFloat((prompt('¿Cuánto recibiste? (en kr)')||'').replace(',','.'));
-  if(!m || m<=0) return;
-  data[sel].ing.push({s:s, m:Math.round(m)}); renderAll();
+  const cur=ingOf(sel);
+  const m=parseFloat((prompt('Ingreso total de '+NOM[sel]+' (en kr):', cur||'')||'').replace(',','.'));
+  if(isNaN(m)||m<0)return; d2026[sel].ing=Math.round(m); renderAll();
 }
 function regGasto(){
-  const c = prompt('¿Qué gasto? (ej. Metricool, Canva Pro, Zoom, Publicidad, Comisiones Stripe)');
-  if(!c) return;
-  const m = parseFloat((prompt('¿Cuánto gastaste? (en kr)')||'').replace(',','.'));
-  if(!m || m<=0) return;
-  data[sel].gas.push({c:c, m:Math.round(m)}); renderAll();
+  const c=prompt('¿Qué gasto? (ej. Metricool, Canva Pro, Publicidad)');if(!c)return;
+  const m=parseFloat((prompt('¿Cuánto? (en kr)')||'').replace(',','.'));if(!m||m<=0)return;
+  const rec=confirm('¿Es un gasto MENSUAL (se repite cada mes)?\n\nAceptar = Mensual (recurrente)\nCancelar = Solo una vez');
+  if(rec)recurring.push({c:c,m:Math.round(m)});else d2026[sel].extra.push({c:c,m:Math.round(m)});
+  renderAll();
 }
-function delItem(tipo,i){ if(tipo==='ing') data[sel].ing.splice(i,1); else data[sel].gas.splice(i,1); renderAll(); }
+/* objetivos */
+function openObj(){document.getElementById('g-month').value=goalMonth;document.getElementById('g-year').value=goalYear;document.getElementById('mObj').classList.add('on');}
+function saveObj(){const gm=parseInt(document.getElementById('g-month').value)||goalMonth;const gy=parseInt(document.getElementById('g-year').value)||goalYear;goalMonth=gm;goalYear=gy;closeM('mObj');renderAll();}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+/* analisis */
+function openAI(){
+  const cur=ingOf(sel), ly=d2025[sel]||0, pk=MESES[MESES.indexOf(sel)-1], prev=pk?ingOf(pk):0;
+  document.getElementById('ai-mes').textContent=cap(NOM[sel]);
+  let msgs=[];
+  if(cur===0){ msgs.push(['Registrera den här månaden för att se din analys.','Registra este mes para ver tu análisis.']); }
+  else{
+    if(cur>=goalMonth) msgs.push(['Du nådde ditt månadsmål! 🏆','Alcanzaste tu meta del mes.']);
+    else msgs.push(['Du är '+Math.round(cur/goalMonth*100)+'% av ditt månadsmål.','Vas al '+Math.round(cur/goalMonth*100)+'% de tu meta.']);
+    if(prev>0) msgs.push(cur>=prev?['Mer än förra månaden — fortsätt så! 📈','Más que el mes pasado — ¡sigue así!']:['Lite mindre än förra månaden.','Un poco menos que el mes pasado.']);
+    if(ly>0) msgs.push(cur>=ly?['Mer än samma månad förra året — riktigt bra! 🎉','Más que el mismo mes del año pasado.']:['Lite mindre än förra året.','Un poco menos que el año pasado.']);
+    msgs.push(['Om du fortsätter i den här takten når du cirka <b>'+fmt(projection())+'</b> i slutet av året.','Si sigues a este ritmo, llegarías a unos '+fmt(projection())+' a fin de año.']);
+  }
+  // conclusión
+  let concl;
+  if(cur===0) concl='<b>Slutsats:</b> Registrera månaden så kan jag ge dig råd.<span class="es" style="display:block;color:#8a8aa8;font-size:12px;margin-top:4px">Conclusión: registra el mes y te doy recomendaciones.</span>';
+  else if(cur>=goalMonth && (ly===0||cur>=ly)) concl='<b>Slutsats:</b> Du är på rätt väg! Fortsätt med samma rytm av lives och innehåll.<span class="es" style="display:block;color:#8a8aa8;font-size:12px;margin-top:4px">Conclusión: vas muy bien, mantén el ritmo de lives y contenido.</span>';
+  else concl='<b>Slutsats:</b> Kör fler lives på TikTok och Instagram och följ upp dina leads. Lär dig mer i <b>Coach-akademin</b> för att öka din försäljning.<span class="es" style="display:block;color:#8a8aa8;font-size:12px;margin-top:4px">Conclusión: haz más lives en TikTok e Instagram y da seguimiento a tus leads. Aprende en la Academia de Coach para vender más.</span>';
+  document.getElementById('ai-body').innerHTML=msgs.map(m=>'<div class="ai-msg">'+m[0]+'<span class="es">'+m[1]+'</span></div>').join('')+'<div class="ai-concl">'+concl+'</div>';
+  document.getElementById('mAI').classList.add('on');
+}
 renderAll();
 </script>
 </body>
