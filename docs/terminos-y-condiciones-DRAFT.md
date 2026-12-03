@@ -45,11 +45,11 @@ Tu plan es una **suscripción que se renueva automáticamente** al final de cada
 
 ## 4. Cancelación
 
-Puedes **cancelar cuando quieras**, sin permanencia ni contratos largos:
+No hay permanencia adicional al periodo contratado ni contratos de larga duración. Puedes cancelar tu suscripción desde tu cuenta en la plataforma o mediante el enlace disponible en la descripción del grupo de WhatsApp al que hayas sido asignado.
 
-- Desde tu cuenta en la plataforma, o mediante el enlace disponible en el grupo de WhatsApp.
-- Para evitar el siguiente cobro, debes cancelar **antes de la fecha de renovación**.
-- Tras cancelar, conservas el acceso hasta el final del periodo que ya pagaste. Después, **no se realizan nuevos cobros**.
+Para evitar el siguiente cobro, debes cancelar **antes de la fecha de renovación**. Una vez cancelada, conservarás el acceso hasta finalizar el periodo que ya hayas pagado.
+
+> La cancelación de la renovación es **distinta** del derecho legal de desistimiento de 14 días (sección 5). Cancelar detiene cobros futuros; no es un reembolso del periodo ya pagado.
 
 ---
 
@@ -103,7 +103,9 @@ Una vez **procesado un cobro de renovación**, ese periodo **no es reembolsable*
 
 ## 8. Propiedad intelectual
 
-Todo el contenido de la plataforma (vídeos, audios, textos, ejercicios, materiales y marca "Sueco con Sophie") es propiedad de **AS Coaching Group AB** o de sus titulares y está protegido por derechos de autor. No se concede ningún derecho sobre él más allá del uso personal descrito.
+El acceso a la plataforma y a sus materiales educativos es **personal e intransferible**. Los contenidos, vídeos, grabaciones, documentos, ejercicios y demás materiales están protegidos por la legislación aplicable sobre derechos de autor, incluida la legislación sueca (**Upphovsrättslagen, 1960:729**), cuando corresponda.
+
+No está permitido compartir credenciales, reproducir, distribuir, revender o publicar nuestros materiales sin autorización, salvo en los casos permitidos por la ley. El uso no autorizado de estos contenidos puede constituir una infracción de los derechos de autor y dar lugar a responsabilidades legales conforme a la legislación aplicable.
 
 ---
 

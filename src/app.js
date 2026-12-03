@@ -2958,9 +2958,9 @@ async function enrollSubmit() {
   if (btn) { btn.textContent = '✓ Registrado'; btn.style.background = '#16a34a'; btn.disabled = true; }
   // El borde guía amarillo pasa del formulario a los precios.
   const card = document.getElementById('enroll-card');
-  if (card) { card.classList.remove('border-yellow-400','ring-4','ring-yellow-200/50'); card.classList.add('border-gray-100'); }
+  if (card) { card.classList.remove('border-yellow-400','scs-glow'); card.classList.add('border-gray-100'); }
   const ring = document.getElementById('precios-ring');
-  if (ring) { ring.classList.remove('border-transparent','ring-0'); ring.classList.add('border-yellow-400','ring-4','ring-yellow-200/50'); }
+  if (ring) { ring.classList.remove('border-transparent'); ring.classList.add('border-yellow-400','scs-glow'); }
   const precios = document.getElementById('membresia-precios');
   if (precios) setTimeout(() => (document.getElementById('precios-ring')||precios).scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
 }
