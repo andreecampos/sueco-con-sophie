@@ -5204,6 +5204,7 @@ function _av2PaintResenas() {
       <div class="flex gap-2 flex-wrap">
         ${rv.status !== 'approved' ? `<button onclick="av2ModReview('${rv.id}','approved')" class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200 hover:bg-emerald-100">✔ Aprobar</button>` : ''}
         ${rv.status !== 'hidden' ? `<button onclick="av2ModReview('${rv.id}','hidden')" class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-gray-50 text-gray-500 border border-gray-200 hover:bg-gray-100">🚫 Ocultar</button>` : ''}
+        <button onclick="rsOpen('${rv.id}')" class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-swe-blue text-white hover:bg-swe-dark">📸 Skapa Instagram-inlägg</button>
         <button onclick="av2DelReview('${rv.id}')" class="py-1.5 px-3 rounded-xl text-xs font-semibold bg-gray-50 text-gray-400 hover:text-red-500 border border-gray-200">🗑️</button>
       </div>
     </div>`;
@@ -5226,6 +5227,95 @@ async function av2DelReview(id) {
   _av2Reviews = _av2Reviews.filter(x => x.id !== id);
   _av2PaintResenas();
   showToast('Reseña eliminada', 'info');
+}
+
+// ═══ REVIEW STUDIO — genera imagen para Instagram desde una reseña (sin AI, sin Canva) ═══
+let _rsReview = null, _rsBg = null;
+const _RS_H = { story: 1920, feed: 1350, square: 1080 };
+const _RS_SOPHIE = 'assets/sophie-about.jpg';
+function rsOpen(id) {
+  _rsReview = (_av2Reviews || []).find(x => x.id === id) || (_adminReviews || []).find(x => x.id === id);
+  if (!_rsReview) { showToast('Reseña no encontrada', 'error'); return; }
+  _rsBg = null;
+  const m = document.getElementById('rs-modal'); if (m) m.classList.remove('hidden');
+  const fmt = document.getElementById('rs-format'); if (fmt) fmt.value = 'story';
+  rsRender();
+}
+function rsClose() { const m = document.getElementById('rs-modal'); if (m) m.classList.add('hidden'); }
+function rsBgUpload(ev) {
+  const f = ev.target.files && ev.target.files[0]; if (!f) return;
+  const rd = new FileReader(); rd.onload = e => { _rsBg = e.target.result; rsRender(); }; rd.readAsDataURL(f);
+}
+function _rsStars(n) { n = Math.max(0, Math.min(5, Number(n) || 5)); return '★★★★★'.slice(0, n) + '☆☆☆☆☆'.slice(0, 5 - n); }
+function _rsCountry(rv) {
+  try { if (typeof reviewCountryLabel === 'function') { const s = reviewCountryLabel(rv) || ''; return s.replace(/^\s*·\s*/, '').trim(); } } catch (e) {}
+  return rv && rv.country ? rv.country : '';
+}
+function rsRender() {
+  const stage = document.getElementById('rs-stage'); if (!stage || !_rsReview) return;
+  const rv = _rsReview;
+  const fmt = (document.getElementById('rs-format') || {}).value || 'story';
+  const H = _RS_H[fmt]; stage.style.height = H + 'px';
+  const esc = (typeof escHtml === 'function') ? escHtml : (x => String(x == null ? '' : x));
+  const bg = _rsBg
+    ? `background-image:url('${_rsBg}');background-size:cover;background-position:center;`
+    : 'background:linear-gradient(160deg,#0a4d84 0%,#00335A 60%,#001d33 100%);';
+  const name = esc(rv.name || 'Alumno');
+  const letter = (name.trim()[0] || 'A').toUpperCase();
+  const avatar = rv.avatar_url
+    ? `<img src="${esc(rv.avatar_url)}" crossorigin="anonymous" style="width:140px;height:140px;border-radius:50%;object-fit:cover;border:6px solid #fff;" />`
+    : `<div style="width:140px;height:140px;border-radius:50%;background:#16a34a;color:#fff;font-size:64px;font-weight:800;display:flex;align-items:center;justify-content:center;border:6px solid #fff;">${letter}</div>`;
+  const comment = esc(rv.comment || '');
+  const country = esc(_rsCountry(rv));
+  // Tamaños según formato (más alto = texto más grande).
+  const quoteSize = fmt === 'story' ? 44 : 40;
+  const cardBottom = fmt === 'story' ? 150 : 90;
+  stage.innerHTML = `
+    <div style="position:absolute;inset:0;${bg}"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,20,40,.25) 0%,rgba(0,20,40,0) 30%,rgba(0,20,40,.15) 70%,rgba(0,20,40,.55) 100%);"></div>
+    <!-- Cabecera Sophie -->
+    <div style="position:absolute;top:70px;left:0;right:0;display:flex;flex-direction:column;align-items:center;color:#fff;text-align:center;">
+      <img src="${_RS_SOPHIE}" crossorigin="anonymous" style="width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid #FECC02;" />
+      <div style="font-size:54px;font-weight:800;letter-spacing:3px;margin-top:14px;font-family:Georgia,serif;">SOPHIE</div>
+      <div style="font-size:40px;margin-top:6px;letter-spacing:6px;">🇸🇪 🇺🇸 🇩🇪 🇪🇸</div>
+      <div style="font-size:30px;font-style:italic;color:#e8eef5;margin-top:8px;">Språkcoach</div>
+    </div>
+    <!-- Tarjeta reseña -->
+    <div style="position:absolute;left:60px;right:60px;bottom:${cardBottom}px;background:#fff;border-radius:40px;padding:90px 56px 56px;box-shadow:0 30px 70px rgba(0,0,0,.35);text-align:center;">
+      <div style="position:absolute;top:-70px;left:50%;transform:translateX(-50%);">${avatar}</div>
+      <div style="color:#FEBB00;font-size:46px;letter-spacing:6px;margin-bottom:22px;">${_rsStars(rv.rating)}</div>
+      <div style="font-size:34px;font-weight:800;color:#0b2a45;margin-bottom:24px;">${name}</div>
+      <div style="font-size:${quoteSize}px;line-height:1.5;color:#374151;">${comment}</div>
+      ${country ? `<div style="font-size:30px;color:#94a3b8;margin-top:30px;">${country}</div>` : ''}
+    </div>
+    <!-- Web -->
+    <div style="position:absolute;bottom:${cardBottom - 70}px;left:0;right:0;text-align:center;color:#fff;font-size:30px;font-weight:700;letter-spacing:1px;text-shadow:0 2px 8px rgba(0,0,0,.4);">suecoconsophie.com</div>
+  `;
+  rsFit();
+}
+function rsFit() {
+  const scale = document.getElementById('rs-scale'); const stage = document.getElementById('rs-stage');
+  if (!scale || !stage) return;
+  const H = parseInt(stage.style.height) || 1920;
+  const availW = window.innerWidth - 40, availH = window.innerHeight - 120;
+  const s = Math.min(availW / 1080, availH / H, 0.5);
+  scale.style.transform = 'scale(' + s + ')';
+  scale.style.height = (H * s) + 'px';
+}
+window.addEventListener('resize', () => { const m = document.getElementById('rs-modal'); if (m && !m.classList.contains('hidden')) rsFit(); });
+async function rsDownload() {
+  const stage = document.getElementById('rs-stage'); if (!stage) return;
+  if (typeof html2canvas !== 'function') { showToast('Cargando generador, reintenta en 1s', 'info'); return; }
+  const btn = document.getElementById('rs-dl'); const old = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = 'Generando…'; btn.disabled = true; }
+  try {
+    const canvas = await html2canvas(stage, { useCORS: true, allowTaint: false, backgroundColor: null, scale: 1, width: 1080, height: parseInt(stage.style.height) || 1920 });
+    const url = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    const nm = (_rsReview && _rsReview.name ? _rsReview.name : 'resena').replace(/[^a-z0-9]+/gi, '-').toLowerCase();
+    a.href = url; a.download = 'sueco-con-sophie-' + nm + '.png'; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { showToast('No se pudo generar la imagen', 'error'); }
+  if (btn) { btn.textContent = old; btn.disabled = false; }
 }
 
 // ═══ NOTIFICACIONES (CMS) ═══ — crear/editar/preview/activar avisos (vía config, sin migración)
