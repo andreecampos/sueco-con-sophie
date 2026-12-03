@@ -2896,6 +2896,8 @@ async function renderEnrollHorarios() {
   }).join('');
 }
 function selectHorario(i) { _enrollSel = i; renderEnrollHorarios(); }
+function openTerms() { const m = document.getElementById('terms-modal'); if (m) { m.classList.remove('hidden'); m.style.display = 'flex'; } }
+function closeTerms() { const m = document.getElementById('terms-modal'); if (m) { m.classList.add('hidden'); m.style.display = 'none'; } }
 
 // Popup de aviso — grande, claro y legible (también para personas mayores).
 function enrollPopup(msg, ok) {
@@ -2954,8 +2956,13 @@ async function enrollSubmit() {
   // Éxito → mostrar confirmación y bajar a los precios.
   const done = document.getElementById('enroll-done'); if (done) done.classList.remove('hidden');
   if (btn) { btn.textContent = '✓ Registrado'; btn.style.background = '#16a34a'; btn.disabled = true; }
+  // El borde guía amarillo pasa del formulario a los precios.
+  const card = document.getElementById('enroll-card');
+  if (card) { card.classList.remove('border-yellow-400','ring-4','ring-yellow-200/50'); card.classList.add('border-gray-100'); }
+  const ring = document.getElementById('precios-ring');
+  if (ring) { ring.classList.remove('border-transparent','ring-0'); ring.classList.add('border-yellow-400','ring-4','ring-yellow-200/50'); }
   const precios = document.getElementById('membresia-precios');
-  if (precios) setTimeout(() => precios.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+  if (precios) setTimeout(() => (document.getElementById('precios-ring')||precios).scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
 }
 
 // ── Landing /alumnos: precio mensual dinámico + reseñas reales ──
