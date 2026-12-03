@@ -2761,6 +2761,18 @@
   </div>
 </div>
 
+<!-- MODAL: solicitud de reseña / aviso con botón de acción -->
+<div id="revreq-modal" class="hidden fixed inset-0 z-[98] flex items-center justify-center p-4" style="background:rgba(4,32,62,0.72); backdrop-filter:blur(3px);">
+  <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center relative" style="animation:fadeIn .25s ease;">
+    <button onclick="revReqClose(false)" aria-label="Cerrar" class="absolute top-3 right-3 w-9 h-9 rounded-full hover:bg-gray-100 text-gray-400 text-xl font-bold leading-none flex items-center justify-center">✕</button>
+    <div id="rq-emoji" class="text-5xl mb-3">💛</div>
+    <h3 id="rq-title" class="text-lg font-black text-gray-900 mb-2"></h3>
+    <p id="rq-body" class="text-sm text-gray-600 mb-5 leading-relaxed text-left whitespace-pre-line"></p>
+    <button id="rq-action" onclick="revReqAction()" class="w-full py-3 rounded-xl text-white font-bold text-base hover:opacity-90 transition" style="background:#006AA7;">Dejar mi reseña</button>
+    <button onclick="revReqClose(true)" class="w-full mt-2 py-2 text-sm text-gray-400 font-semibold hover:text-gray-600">Quizás más tarde</button>
+  </div>
+</div>
+
 <!-- ═══════════════════════════════════════════════════════════
      MODAL: Guía de bienvenida (onboarding por pasos)
 ════════════════════════════════════════════════════════════ -->
@@ -23733,12 +23745,29 @@ async function av2DelReview(id) {
 // ═══ NOTIFICACIONES (CMS) ═══ — crear/editar/preview/activar avisos (vía config, sin migración)
 let _av2Notis = { drafts: [], active: null };
 let _av2Editing = null; // id del borrador en edición (o null = nuevo)
+const REV_REQ_DEFAULT = {
+  emoji: '💛',
+  title: '💛 ¡Tu opinión cuenta!',
+  body: '¡Hola, [nombre]!\nMe encantaría conocer tu experiencia aprendiendo sueco conmigo.\nTu opinión me ayuda a seguir mejorando y también puede inspirar a otras personas que quieren aprender sueco.\nSi tienes un minuto, me encantaría que compartieras tu experiencia.\n¡Muchas gracias por formar parte de nuestra comunidad!\nUn abrazo,\nSophie 🇸🇪',
+  action_label: 'Dejar mi reseña',
+  action_url: '/resenas'
+};
+let _revTpl = null, _revSeg = 'active', _revGroup = '', _revUser = '', _revUsers = [], _revGroups = [], _revCount = null;
 async function renderAv2Notis() {
   const c = document.getElementById('av2-content'); if (!c) return;
   c.innerHTML = '<div class="text-center py-16 text-gray-400 text-sm">⏳ Cargando…</div>';
   const cfg = await _av2RawConfig();
   _av2Notis = { drafts: Array.isArray(cfg.announce_drafts) ? cfg.announce_drafts : [], active: cfg.announce_active || null };
   _av2Editing = null;
+  _revTpl = Object.assign({}, REV_REQ_DEFAULT, cfg.review_req_template || {});
+  _revCount = null;
+  try {
+    const rs = await adminOps('list_students');
+    _revUsers = (rs && rs.students) || [];
+    const gm = cfg.groups_meta || {};
+    const gids = Array.from(new Set(_revUsers.map(s => s.group_id).filter(Boolean)));
+    _revGroups = gids.map(id => ({ id, name: (gm[id] && gm[id].name) || ('Grupo ' + String(id).slice(0, 4)) }));
+  } catch (e) { _revUsers = []; _revGroups = []; }
   _av2PaintNotis();
 }
 function _av2NotiForm() {
@@ -23802,12 +23831,102 @@ function _av2PaintNotis() {
       <div class="space-y-2">${_av2Notis.drafts.length ? _av2Notis.drafts.map(draftCard).join('') : '<div class="text-sm text-gray-400 py-2">Aún no hay borradores. Crea uno arriba.</div>'}</div>
     </div>
 
+    ${_revReqCardHtml()}
+
     <div class="bg-white rounded-2xl border border-gray-100 av2-shadow p-5">
       <div class="text-sm font-bold text-gray-800 mb-3">Automáticas (activas hoy)</div>
       <div class="space-y-2">${autos.map(a => `<div class="flex items-start gap-3 p-2.5 rounded-xl bg-gray-50"><span class="text-lg">${a.icon}</span><div><div class="font-semibold text-gray-700 text-sm">${a.t}</div><div class="text-xs text-gray-400">${a.d}</div></div></div>`).join('')}</div>
     </div>` +
     _av2Note('El aviso se muestra como un modal, <b>una sola vez por alumno</b>, al entrar a la plataforma. Guarda un borrador hoy y pulsa <b>Enviar</b> cuando quieras activarlo. Envío por grupo/segmento llegará con la migración.');
 }
+// ── Solicitar reseñas (admin) ──
+const _REV_SEGS = [['active','Todos los activos'],['noreview','Sin reseña aún'],['new','Nuevos (14 días)'],['group','Un grupo'],['user','Un alumno']];
+function _revTarget() {
+  if (_revSeg === 'group') return { target_type: 'group', target_id: _revGroup };
+  if (_revSeg === 'user') return { target_type: 'user', target_id: _revUser };
+  return { target_type: _revSeg, target_id: null };
+}
+function _revReqCardHtml() {
+  const esc = (typeof escHtml === 'function') ? escHtml : (x => String(x == null ? '' : x));
+  const t = _revTpl || REV_REQ_DEFAULT;
+  const segSel = _REV_SEGS.map(s => `<option value="${s[0]}" ${_revSeg===s[0]?'selected':''}>${s[1]}</option>`).join('');
+  const grpSel = _revGroups.map(g => `<option value="${esc(g.id)}" ${_revGroup===g.id?'selected':''}>${esc(g.name)}</option>`).join('');
+  const usrSel = _revUsers.map(u => `<option value="${esc(u.id)}" ${_revUser===u.id?'selected':''}>${esc(u.name||u.email||u.id)}</option>`).join('');
+  const needPick = (_revSeg==='group' && !_revGroup) || (_revSeg==='user' && !_revUser);
+  const countTxt = _revCount===null ? 'Ver destinatarios' : (_revCount + ' destinatario' + (_revCount===1?'':'s'));
+  const pvBody = esc(t.body).replace(/\[nombre\]/g, 'Alumno').replace(/\n/g,'<br>');
+  return `<div class="bg-white rounded-2xl border border-gray-100 av2-shadow p-5 mb-4">
+    <div class="text-sm font-bold text-gray-800 mb-1">💛 Solicitar reseñas <span class="text-gray-400 font-normal">· Be om recensioner</span></div>
+    <div class="text-xs text-gray-400 mb-4">Envía una notificación dentro de la plataforma con un botón para dejar reseña.</div>
+    <div class="grid lg:grid-cols-2 gap-4">
+      <div>
+        <label class="block text-xs font-bold text-gray-500 mb-1">Destinatarios</label>
+        <select onchange="revSeg(this.value)" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm mb-2">${segSel}</select>
+        ${_revSeg==='group' ? `<select onchange="revGroup(this.value)" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm mb-2"><option value="">— elige grupo —</option>${grpSel}</select>` : ''}
+        ${_revSeg==='user' ? `<select onchange="revUser(this.value)" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm mb-2"><option value="">— elige alumno —</option>${usrSel}</select>` : ''}
+        <button onclick="revCount()" ${needPick?'disabled style=\"opacity:.5\"':''} class="text-xs font-semibold px-3 py-2 rounded-lg bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100">👥 ${countTxt}</button>
+
+        <label class="block text-xs font-bold text-gray-500 mb-1 mt-4">Plantilla (editable)</label>
+        <div class="flex gap-2 mb-2">
+          <input id="rr-emoji" oninput="revLive()" value="${esc(t.emoji)}" maxlength="2" class="w-14 px-3 py-2 rounded-xl border border-gray-200 text-center text-lg" />
+          <input id="rr-title" oninput="revLive()" value="${esc(t.title).replace(/"/g,'&quot;')}" placeholder="Asunto" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <textarea id="rr-body" oninput="revLive()" rows="6" class="w-full px-3 py-2 rounded-xl border border-gray-200 text-sm mb-2">${esc(t.body)}</textarea>
+        <div class="flex gap-2 mb-2">
+          <input id="rr-label" oninput="revLive()" value="${esc(t.action_label).replace(/"/g,'&quot;')}" placeholder="Texto del botón" class="flex-1 px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+          <input id="rr-url" oninput="revLive()" value="${esc(t.action_url).replace(/"/g,'&quot;')}" placeholder="/resenas" class="w-32 px-3 py-2 rounded-xl border border-gray-200 text-sm" />
+        </div>
+        <div class="flex gap-2">
+          <button onclick="revSaveTpl()" class="text-xs font-semibold px-3 py-2 rounded-lg bg-gray-50 text-gray-600 border border-gray-200 hover:bg-gray-100">💾 Guardar plantilla</button>
+          <button onclick="revSend()" ${needPick?'disabled style=\"opacity:.5\"':''} class="flex-1 py-2 rounded-lg bg-swe-blue text-white font-bold text-sm hover:bg-swe-dark">Enviar solicitud</button>
+        </div>
+      </div>
+      <div class="bg-gradient-to-br from-slate-50 to-slate-100 rounded-2xl border border-gray-100 p-5 flex flex-col items-center justify-center">
+        <div class="text-[11px] font-bold text-gray-400 uppercase tracking-wide mb-3">Vista previa</div>
+        <div class="bg-white w-full max-w-[260px] rounded-2xl shadow-lg p-5 text-center relative">
+          <div class="absolute top-2 right-3 text-gray-300 text-lg">✕</div>
+          <div id="rr-pv-emoji" class="text-4xl mb-2">${esc(t.emoji)}</div>
+          <div id="rr-pv-title" class="text-base font-black text-gray-900 mb-1">${esc(t.title)}</div>
+          <div id="rr-pv-body" class="text-xs text-gray-500 mb-4 leading-relaxed text-left">${pvBody}</div>
+          <div id="rr-pv-btn" class="w-full py-2 rounded-lg bg-swe-blue text-white text-xs font-bold">${esc(t.action_label)}</div>
+          <div class="text-[11px] text-gray-400 mt-2">Quizás más tarde</div>
+        </div>
+      </div>
+    </div>
+  </div>`;
+}
+function revSeg(v){ _revSeg=v; _revCount=null; _av2PaintNotis(); }
+function revGroup(v){ _revGroup=v; _revCount=null; }
+function revUser(v){ _revUser=v; _revCount=null; }
+function revLive(){
+  const g=id=>(document.getElementById(id)?.value||'');
+  _revTpl={ emoji:g('rr-emoji')||'💛', title:g('rr-title'), body:g('rr-body'), action_label:g('rr-label')||'Dejar mi reseña', action_url:g('rr-url')||'/resenas' };
+  const set=(id,v)=>{const e=document.getElementById(id); if(e) e.innerHTML=v;};
+  set('rr-pv-emoji',_revTpl.emoji); set('rr-pv-title',(typeof escHtml==='function'?escHtml:(x=>x))(_revTpl.title));
+  set('rr-pv-body',(typeof escHtml==='function'?escHtml:(x=>x))(_revTpl.body).replace(/\[nombre\]/g,'Alumno').replace(/\n/g,'<br>'));
+  set('rr-pv-btn',(typeof escHtml==='function'?escHtml:(x=>x))(_revTpl.action_label));
+}
+async function revCount(){
+  const tg=_revTarget();
+  const r=await adminOps('notif_recipients_count',{ target_type:tg.target_type, target_id:tg.target_id, type:'review_request' });
+  _revCount=(r&&typeof r.count==='number')?r.count:0; _av2PaintNotis();
+}
+async function revSaveTpl(){
+  revLive();
+  const r=await _av2SaveRawConfig({ review_req_template:_revTpl });
+  if(r&&!r.error) showToast('Plantilla guardada','success'); else showToast('No se pudo guardar','error');
+}
+async function revSend(){
+  revLive();
+  const tg=_revTarget();
+  if((tg.target_type==='group'&&!tg.target_id)||(tg.target_type==='user'&&!tg.target_id)){ showToast('Elige el destinatario','error'); return; }
+  const n = _revCount===null ? '' : (' a ' + _revCount + ' alumno' + (_revCount===1?'':'s'));
+  if(!confirm('¿Enviar la solicitud de reseña'+n+'? Se mostrará dentro de la plataforma.')) return;
+  const r=await adminOps('notif_send',{ type:'review_request', target_type:tg.target_type, target_id:tg.target_id, title:_revTpl.title, body:_revTpl.body, emoji:_revTpl.emoji, action_label:_revTpl.action_label, action_url:_revTpl.action_url, dismissible:true });
+  if(r&&!r.error){ showToast('Solicitud enviada','success'); _revCount=null; _av2PaintNotis(); }
+  else showToast('No se pudo enviar','error');
+}
+
 function _av2NotiLive() {
   const g = id => (document.getElementById(id)?.value || '');
   const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
@@ -26174,6 +26293,7 @@ async function initUnifiedProgress() {
   try { maybeShowOnboarding(); } catch (e) {}
   // Aviso dinámico: solo se muestra si el admin activó uno desde el CMS de Notificaciones.
   try { maybeShowAnnounce(); } catch (e) {}
+  try { maybeShowReviewReq(); } catch (e) {}
 }
 
 // Modal de Juanita al entrar si hay pago fallido, cancelado o inactivo (una vez por sesión).
@@ -26687,6 +26807,48 @@ function closeAnnounce() {
   const key = 'ann_' + _activeAnnId;
   try { localStorage.setItem('scs_' + key, '1'); } catch (e) {}
   try { if (typeof progressMark === 'function') progressMark('meta', key, { status: 'completed' }); } catch (e) {}
+}
+
+// Aviso con botón de acción (p. ej. solicitud de reseña). Viene de admin-ops notif_for_me.
+let _rqCurrent = null;
+async function maybeShowReviewReq() {
+  if (!window._sbSession) return;
+  let list = [];
+  try { const r = await adminOps('notif_for_me'); list = (r && r.notifications) || []; } catch (e) { return; }
+  if (!list.length) return;
+  const n = list[0];
+  _rqCurrent = n;
+  const nm = (window._sbSession.name || '').split(' ')[0] || '';
+  const setTxt = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  setTxt('rq-emoji', n.emoji || '💛');
+  setTxt('rq-title', n.title || '');
+  setTxt('rq-body', (n.body || '').replace(/\[nombre\]/g, nm || 'hola'));
+  const act = document.getElementById('rq-action'); if (act) act.textContent = n.action_label || 'Dejar mi reseña';
+  const later = document.querySelector('#revreq-modal button[onclick="revReqClose(true)"]');
+  if (later) later.style.display = (n.dismissible === false) ? 'none' : '';
+  // Espera a que no haya otro modal encima.
+  setTimeout(() => {
+    const ann = document.getElementById('announce-modal');
+    if (ann && !ann.classList.contains('hidden')) return;
+    const m = document.getElementById('revreq-modal'); if (m) m.classList.remove('hidden');
+  }, 1600);
+}
+async function _rqMark(dismissed) {
+  if (!_rqCurrent) return;
+  try { await adminOps('notif_mark', { notification_id: _rqCurrent.id, dismissed: !!dismissed }); } catch (e) {}
+}
+function revReqAction() {
+  const url = (_rqCurrent && _rqCurrent.action_url) || '/resenas';
+  _rqMark(false);
+  const m = document.getElementById('revreq-modal'); if (m) m.classList.add('hidden');
+  const path = url.replace(/^\//, '');
+  if (/^https?:/i.test(url)) { window.open(url, '_blank'); return; }
+  if (/^rese[nñ]as$/i.test(path)) { showView('resenas'); try { if (typeof initResenasPage === 'function') initResenasPage(); } catch (e) {} return; }
+  try { showView(path); } catch (e) { window.location.href = url; }
+}
+function revReqClose(later) {
+  _rqMark(!!later);
+  const m = document.getElementById('revreq-modal'); if (m) m.classList.add('hidden');
 }
 
 function maybeShowOnboarding() {

@@ -2761,6 +2761,18 @@
   </div>
 </div>
 
+<!-- MODAL: solicitud de reseña / aviso con botón de acción -->
+<div id="revreq-modal" class="hidden fixed inset-0 z-[98] flex items-center justify-center p-4" style="background:rgba(4,32,62,0.72); backdrop-filter:blur(3px);">
+  <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl p-6 text-center relative" style="animation:fadeIn .25s ease;">
+    <button onclick="revReqClose(false)" aria-label="Cerrar" class="absolute top-3 right-3 w-9 h-9 rounded-full hover:bg-gray-100 text-gray-400 text-xl font-bold leading-none flex items-center justify-center">✕</button>
+    <div id="rq-emoji" class="text-5xl mb-3">💛</div>
+    <h3 id="rq-title" class="text-lg font-black text-gray-900 mb-2"></h3>
+    <p id="rq-body" class="text-sm text-gray-600 mb-5 leading-relaxed text-left whitespace-pre-line"></p>
+    <button id="rq-action" onclick="revReqAction()" class="w-full py-3 rounded-xl text-white font-bold text-base hover:opacity-90 transition" style="background:#006AA7;">Dejar mi reseña</button>
+    <button onclick="revReqClose(true)" class="w-full mt-2 py-2 text-sm text-gray-400 font-semibold hover:text-gray-600">Quizás más tarde</button>
+  </div>
+</div>
+
 <!-- ═══════════════════════════════════════════════════════════
      MODAL: Guía de bienvenida (onboarding por pasos)
 ════════════════════════════════════════════════════════════ -->

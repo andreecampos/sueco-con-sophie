@@ -53,6 +53,31 @@ async function sendAccessEmail(email: string, actionLink: string): Promise<boole
   return res.ok
 }
 
+// ¿El alumno `stud` encaja en el segmento del aviso?
+function matchTarget(targetType: string, targetId: string | null, stud: any, hasReview: boolean): boolean {
+  const NEW_DAYS = 14
+  switch (targetType) {
+    case 'all': return true
+    case 'active': return !!stud && (stud.active || stud.status === 'active')
+    case 'group': return !!stud && stud.group_id === targetId
+    case 'user': return !!stud && stud.id === targetId
+    case 'new': return !!stud && stud.created_at && (Date.now() - new Date(stud.created_at).getTime()) <= NEW_DAYS * 86400000
+    case 'noreview': return !hasReview
+    default: return true
+  }
+}
+
+// Lista de ids de alumnos destinatarios de un segmento (para el conteo previo).
+async function resolveRecipients(sb: any, targetType: string, targetId: string | null, forReview: boolean): Promise<string[]> {
+  const { data: studs } = await sb.from('students').select('id, group_id, active, status, created_at')
+  const { data: revs } = await sb.from('reviews').select('user_id')
+  const reviewed = new Set((revs || []).map((r: any) => r.user_id))
+  return (studs || [])
+    .filter((s: any) => matchTarget(targetType, targetId, s, reviewed.has(s.id)))
+    .filter((s: any) => !((forReview || targetType === 'noreview') && reviewed.has(s.id)))
+    .map((s: any) => s.id)
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -70,7 +95,8 @@ Deno.serve(async (req) => {
     // Seguridad: verificar que quien llama es admin POR SU LOGIN (su token de sesión),
     // no por una contraseña compartida. create_portal_session y send_support quedan libres
     // porque las usan los propios alumnos (portal de pago / enviar mensaje de soporte).
-    if (action !== 'create_portal_session' && action !== 'send_support' && action !== 'public_reset' && action !== 'create_solicitud') {
+    // notif_for_me / notif_mark las usa el propio alumno (derivan su id de su JWT, abajo).
+    if (action !== 'create_portal_session' && action !== 'send_support' && action !== 'public_reset' && action !== 'create_solicitud' && action !== 'notif_for_me' && action !== 'notif_mark') {
       const ADMIN_EMAILS = (Deno.env.get('ADMIN_EMAILS') || 'sophie.sahlin@hotmail.com,orlandoandree1998@gmail.com')
         .split(',').map((e) => e.trim().toLowerCase())
       const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '').trim()
@@ -346,6 +372,82 @@ Deno.serve(async (req) => {
       case 'delete_solicitud': {
         const { id } = data
         const { error } = await sb.from('solicitudes').delete().eq('id', id)
+        if (error) throw error
+        return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
+      }
+
+      // ── Notificaciones con botón de acción + solicitudes de reseña ──
+      // Resuelve los alumnos destinatarios según el segmento elegido.
+      case 'notif_recipients_count': {
+        const ids = await resolveRecipients(sb, data.target_type, data.target_id, data.type === 'review_request')
+        return new Response(JSON.stringify({ count: ids.length }), { headers: corsHeaders })
+      }
+
+      case 'notif_send': {
+        const row = {
+          target_type: data.target_type || 'all',
+          target_id: data.target_id || null,
+          type: data.type || 'announce',
+          title: (data.title || '').toString().slice(0, 160),
+          body: (data.body || '').toString().slice(0, 2000),
+          emoji: (data.emoji || '').toString().slice(0, 8),
+          action_label: (data.action_label || '').toString().slice(0, 60) || null,
+          action_url: (data.action_url || '').toString().slice(0, 300) || null,
+          dismissible: data.dismissible !== false,
+          channel: 'in_app',
+          status: 'sent',
+          sent_at: new Date().toISOString(),
+          expires_at: data.expires_at || null,
+        }
+        const { data: ins, error } = await sb.from('notifications').insert(row).select('id').single()
+        if (error) throw error
+        return new Response(JSON.stringify({ ok: true, id: ins?.id }), { headers: corsHeaders })
+      }
+
+      case 'notif_sent_list': {
+        const { data: rows, error } = await sb.from('notifications')
+          .select('*').eq('status', 'sent').order('sent_at', { ascending: false }).limit(50)
+        if (error) throw error
+        return new Response(JSON.stringify({ notifications: rows || [] }), { headers: corsHeaders })
+      }
+
+      case 'notif_delete': {
+        const { error } = await sb.from('notifications').delete().eq('id', data.id)
+        if (error) throw error
+        return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
+      }
+
+      // Student-facing: devuelve avisos activos para EL alumno que llama (según su JWT).
+      case 'notif_for_me': {
+        const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '').trim()
+        let uid = ''
+        if (jwt) { try { const { data: u } = await sb.auth.getUser(jwt); uid = u?.user?.id || '' } catch (_e) {} }
+        if (!uid) return new Response(JSON.stringify({ notifications: [] }), { headers: corsHeaders })
+        const { data: stud } = await sb.from('students').select('id, group_id, active, status, created_at').eq('id', uid).maybeSingle()
+        const { data: myReviews } = await sb.from('reviews').select('id').eq('user_id', uid).limit(1)
+        const hasReview = !!(myReviews && myReviews.length)
+        const { data: reads } = await sb.from('notification_reads').select('notification_id').eq('user_id', uid)
+        const readSet = new Set((reads || []).map((r: any) => r.notification_id))
+        const nowIso = new Date().toISOString()
+        const { data: notis } = await sb.from('notifications')
+          .select('*').eq('status', 'sent').order('sent_at', { ascending: false }).limit(50)
+        const out = (notis || []).filter((n: any) => {
+          if (readSet.has(n.id)) return false
+          if (n.expires_at && n.expires_at < nowIso) return false
+          if (n.type === 'review_request' && hasReview) return false
+          return matchTarget(n.target_type, n.target_id, stud, hasReview)
+        })
+        return new Response(JSON.stringify({ notifications: out }), { headers: corsHeaders })
+      }
+
+      case 'notif_mark': {
+        const jwt = (req.headers.get('Authorization') || '').replace('Bearer ', '').trim()
+        let uid = ''
+        if (jwt) { try { const { data: u } = await sb.auth.getUser(jwt); uid = u?.user?.id || '' } catch (_e) {} }
+        if (!uid || !data.notification_id) return new Response(JSON.stringify({ ok: false }), { headers: corsHeaders })
+        const patch: Record<string, unknown> = { notification_id: data.notification_id, user_id: uid, read_at: new Date().toISOString() }
+        if (data.dismissed) patch.dismissed_at = new Date().toISOString()
+        const { error } = await sb.from('notification_reads').upsert(patch, { onConflict: 'notification_id,user_id' })
         if (error) throw error
         return new Response(JSON.stringify({ ok: true }), { headers: corsHeaders })
       }
