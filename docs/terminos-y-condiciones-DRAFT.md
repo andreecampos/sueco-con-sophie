@@ -8,15 +8,14 @@
 >
 > Campos a completar antes de publicar: `[PENDIENTE: ...]`.
 
-**Última actualización:** [PENDIENTE: fecha]
-**Titular del servicio:** AS Coaching Group AB · Org.nr [PENDIENTE] · [PENDIENTE: dirección] · Suecia
-**Contacto:** [PENDIENTE: correo] · WhatsApp [PENDIENTE]
+**Última actualización:** 3 de diciembre de 2026
+**Titular del servicio:** AS Coaching Group AB · Org.nr 559603-1285 · Sandelsgatan 25, 115 34 Stockholm, Suecia
 
 ---
 
 ## 1. Qué es Sueco con Sophie
 
-Sueco con Sophie es un servicio de aprendizaje de sueco para hispanohablantes, operado por **AS Coaching Group AB** (Suecia). Incluye:
+Sueco con Sophie es un servicio de aprendizaje de sueco para hispanohablantes, operado por **AS Coaching Group AB** · Org.nr 559603-1285 · Sandelsgatan 25, 115 34 Stockholm (Suecia). Incluye:
 
 - **Plataforma digital** con lecciones, ejercicios, vídeos, audios y material descargable (contenido digital).
 - **Clases en vivo por Zoom** según el horario elegido (servicio).
@@ -82,8 +81,8 @@ Si el cliente solicitara el desistimiento dentro de los 14 días respecto de la 
 
 En la práctica, esto implica una **retención mínima** que refleja el valor del acceso ya otorgado. A título orientativo:
 
-- **Plan trimestral (1 071 kr):** retención mínima de **[PENDIENTE: p. ej. 350 kr]** por el acceso al contenido y a las clases ya disponibles.
-- **Plan mensual (399 kr):** [PENDIENTE: definir, p. ej. proporcional a las clases/semanas ya disponibles].
+- **Plan trimestral (1 071 kr):** retención mínima de **350 kr** por el acceso al contenido y a las clases ya disponibles.
+- **Plan mensual (399 kr):** retención mínima de **350 kr** por el acceso al contenido y a las clases ya disponibles.
 
 > ⚖️ **Nota legal (para revisión):** la ley permite cobrar una **cantidad proporcional** por lo ya entregado,
 > pero una comisión **fija y arbitraria** podría considerarse abusiva. Lo más seguro es **vincular la retención
@@ -134,7 +133,8 @@ Podemos actualizar estos Términos. Los cambios se publican en esta página con 
 ---
 
 ### Checklist para mañana (Andree)
-- [ ] Completar los campos `[PENDIENTE: ...]` (org.nr, dirección, correo, fecha, cifras de retención).
+- [x] Datos de empresa, dirección, fecha y cifras de retención (350 kr) — completados.
+- [ ] Enlazar la Política de Privacidad (sección 10).
 - [ ] Decidir la **cifra de retención mínima** (sección 6.2) — recomendable: ligada al uso real.
 - [ ] Añadir la **casilla de consentimiento** en el checkout (sección 5) para que la renuncia al desistimiento sea válida.
 - [ ] Decidir si se publica como **página web** (/terminos) enlazada en el pie y en el checkout.
