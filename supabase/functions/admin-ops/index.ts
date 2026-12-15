@@ -482,6 +482,7 @@ Deno.serve(async (req) => {
         // El cliente puede vivir en la cuenta Stripe vieja O en la nueva.
         // Probamos ambas: si en una da "No such customer", intentamos la otra.
         const keys = [Deno.env.get('STRIPE_SECRET_KEY'), Deno.env.get('STRIPE_SECRET_KEY_NEW')].filter(Boolean) as string[]
+        const diag: any[] = []
         let lastErr: any = null
         for (const key of keys) {
           try {
@@ -493,15 +494,18 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ url: portalSession.url }), { headers: corsHeaders })
           } catch (se: any) {
             lastErr = se
+            diag.push({ keyPrefix: key.slice(0, 8), type: se?.type, code: se?.code, status: se?.statusCode, msg: se?.message })
             // Ante cualquier error (cliente inexistente o conexión), probamos la siguiente key.
             continue
           }
         }
-        console.error('create_portal_session Stripe error:', lastErr?.type, lastErr?.code, lastErr?.statusCode, lastErr?.message)
+        console.error('create_portal_session Stripe error:', JSON.stringify(diag))
         return new Response(JSON.stringify({
           error: lastErr?.message || 'stripe_error',
           stripe_code: lastErr?.code || null,
           stripe_type: lastErr?.type || null,
+          keys_tried: keys.length,
+          diag,
         }), { status: 200, headers: corsHeaders })
       }
 
