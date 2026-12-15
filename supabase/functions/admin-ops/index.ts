@@ -493,10 +493,8 @@ Deno.serve(async (req) => {
             return new Response(JSON.stringify({ url: portalSession.url }), { headers: corsHeaders })
           } catch (se: any) {
             lastErr = se
-            // Si el cliente no existe en esta cuenta, probamos la siguiente key.
-            if (se?.code === 'resource_missing' || /No such customer/i.test(se?.message || '')) continue
-            // Otro tipo de error: no tiene sentido seguir probando.
-            break
+            // Ante cualquier error (cliente inexistente o conexión), probamos la siguiente key.
+            continue
           }
         }
         console.error('create_portal_session Stripe error:', lastErr?.type, lastErr?.code, lastErr?.statusCode, lastErr?.message)
