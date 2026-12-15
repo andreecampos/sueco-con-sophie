@@ -473,31 +473,38 @@ Deno.serve(async (req) => {
       }
 
       case 'create_portal_session': {
-        const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY')!, {
-          apiVersion: '2023-10-16',
-          httpClient: Stripe.createFetchHttpClient(),
-        })
         const { customer_id, return_url } = data
         if (!customer_id) {
           return new Response(JSON.stringify({ error: 'No customer_id' }), {
             status: 400, headers: corsHeaders
           })
         }
-        try {
-          const portalSession = await stripe.billingPortal.sessions.create({
-            customer: customer_id,
-            return_url: return_url || 'https://suecoconsophie.com',
-          })
-          return new Response(JSON.stringify({ url: portalSession.url }), { headers: corsHeaders })
-        } catch (se) {
-          // Registrar el mensaje COMPLETO de Stripe para diagnóstico
-          console.error('create_portal_session Stripe error:', se?.type, se?.code, se?.statusCode, se?.message, se?.raw?.message)
-          return new Response(JSON.stringify({
-            error: se?.message || 'stripe_error',
-            stripe_code: se?.code || null,
-            stripe_type: se?.type || null,
-          }), { status: 200, headers: corsHeaders })
+        // El cliente puede vivir en la cuenta Stripe vieja O en la nueva.
+        // Probamos ambas: si en una da "No such customer", intentamos la otra.
+        const keys = [Deno.env.get('STRIPE_SECRET_KEY'), Deno.env.get('STRIPE_SECRET_KEY_NEW')].filter(Boolean) as string[]
+        let lastErr: any = null
+        for (const key of keys) {
+          try {
+            const stripe = new Stripe(key, { apiVersion: '2023-10-16', httpClient: Stripe.createFetchHttpClient() })
+            const portalSession = await stripe.billingPortal.sessions.create({
+              customer: customer_id,
+              return_url: return_url || 'https://suecoconsophie.com',
+            })
+            return new Response(JSON.stringify({ url: portalSession.url }), { headers: corsHeaders })
+          } catch (se: any) {
+            lastErr = se
+            // Si el cliente no existe en esta cuenta, probamos la siguiente key.
+            if (se?.code === 'resource_missing' || /No such customer/i.test(se?.message || '')) continue
+            // Otro tipo de error: no tiene sentido seguir probando.
+            break
+          }
         }
+        console.error('create_portal_session Stripe error:', lastErr?.type, lastErr?.code, lastErr?.statusCode, lastErr?.message)
+        return new Response(JSON.stringify({
+          error: lastErr?.message || 'stripe_error',
+          stripe_code: lastErr?.code || null,
+          stripe_type: lastErr?.type || null,
+        }), { status: 200, headers: corsHeaders })
       }
 
       // Progreso completo de un alumno (solo lectura). El admin ve el MISMO
