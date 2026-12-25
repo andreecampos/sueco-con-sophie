@@ -3074,13 +3074,14 @@ async function renderIntensivos() {
     const tint = g.nivel === 'cero' ? '#e7f6ec' : '#eee9fb';
     const icon = g.nivel === 'cero' ? _icn('sprout', '#16a34a', 28) : _icn('chart', '#7c3aed', 28);
     const full = st.full;
+    const ribbon = full ? '<div style="position:absolute;top:16px;right:-36px;transform:rotate(45deg);background:#9ca3af;color:#fff;font-size:11px;font-weight:800;padding:5px 42px;letter-spacing:.5px">COMPLETO</div>' : '';
     const badge = full
-      ? `<span style="display:inline-flex;align-items:center;gap:6px;background:#e5e7eb;color:#4b5563;font-weight:800;font-size:12px;padding:7px 14px;border-radius:999px">${_icn('lock', '#4b5563', 14)} GRUPO COMPLETO</span>`
+      ? `<span style="background:#fde2e2;color:#dc2626;font-weight:800;font-size:13px;padding:7px 18px;border-radius:999px">COMPLETO</span>`
       : (st.cfg
         ? `<span style="background:${st.color};color:#fff;font-weight:800;font-size:13px;padding:7px 16px;border-radius:999px">${st.txt}</span>`
         : `<span style="background:#e5e7eb;color:#6b7280;font-weight:800;font-size:12px;padding:7px 14px;border-radius:999px">Consultar disponibilidad</span>`);
     const plazas = full ? '6 de 6 plazas reservadas' : (st.cfg ? (st.free + ' de ' + (g.cap || 6) + ' plazas disponibles') : 'Capacidad: ' + (g.cap || 6) + ' alumnos');
-    return `<div style="background:${full ? '#f3f4f6' : '#fff'};border:1px solid ${full ? '#e5e7eb' : '#eef1f5'};border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 6px 20px rgba(10,40,70,.06)">
+    return `<div style="position:relative;overflow:hidden;background:#fff;border:1px solid #eef1f5;border-radius:20px;padding:20px;margin-bottom:18px;box-shadow:0 6px 20px rgba(10,40,70,.06)">${ribbon}
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:14px">
         <div style="width:50px;height:50px;border-radius:14px;background:${tint};display:flex;align-items:center;justify-content:center;flex-shrink:0">${icon}</div>
         <div><div style="font-size:20px;font-weight:800;color:#052D49;line-height:1.1">${esc(g.titulo)}</div><div style="font-size:14px;color:#64748b;margin-top:2px">Grupo ${num}</div></div>
@@ -3088,7 +3089,7 @@ async function renderIntensivos() {
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${_icn('cal', '#052D49', 22)}<span style="font-size:19px;font-weight:700;color:#052D49">${esc(g.dias)}</span></div>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">${_icn('clock', '#052D49', 22)}<span style="font-size:21px;font-weight:800;color:#052D49">${esc(g.horario)}</span><span style="font-size:12px;color:#94a3b8">hora de Suecia</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        ${_intPeople(g.cap, g.ocup, full)}
+        ${_intPeople(g.cap, g.ocup)}
         ${badge}
       </div>
       <div style="font-size:13px;color:#64748b;margin-top:10px;font-weight:600">${plazas}</div>
