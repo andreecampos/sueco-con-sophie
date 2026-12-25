@@ -98,7 +98,7 @@ window.addEventListener('load', () => {
 window.addEventListener('beforeunload', () => stopSpeech());
 
 // ── Navigation ───────────────────────────────────────────────
-const VIEW_URLS = { home: '/plataforma', login: '/alumnos', alumnos: '/', resenas: '/reseñas', videos: '/clases', 'admin-v2': '/admin', adminlogin: '/admin' };
+const VIEW_URLS = { home: '/plataforma', login: '/alumnos', alumnos: '/', resenas: '/reseñas', videos: '/clases', 'admin-v2': '/admin', adminlogin: '/admin', programas: '/intensivos', membresia: '/membresia', nosotros: '/sobre-nosotros', plataforma: '/plataforma' };
 
 // Login del panel profesional (/admin) — self-contained, con su propio manejo de error.
 // NOTA: nombre único (adminPanelLogin) para NO colisionar con la adminLogin() clásica.
@@ -131,8 +131,10 @@ function showView(id) {
   window.scrollTo(0, 0);
   try { _updateBottomNav(id); } catch (e) {}
   try { if (VIEW_URLS[id]) history.replaceState(null, '', VIEW_URLS[id]); } catch (e) {}
+  try { const T = { programas: 'Programas intensivos de sueco · Sueco con Sophie', membresia: 'Membresía · Sueco con Sophie', nosotros: 'Sobre nosotros · Sueco con Sophie', plataforma: 'Plataforma · Sueco con Sophie' }; if (T[id]) document.title = T[id]; } catch (e) {}
   try { if (id === 'membresia' && typeof initMembresiaReviews === 'function') initMembresiaReviews(); } catch (e) {}
   try { if (id === 'membresia' && typeof renderEnrollHorarios === 'function') renderEnrollHorarios(); } catch (e) {}
+  try { if (id === 'programas' && typeof renderIntensivos === 'function') renderIntensivos(); } catch (e) {}
   try { if (id === 'login' && typeof _renderLoginPhrase === 'function') _renderLoginPhrase(); } catch (e) {}
   try { if (id === 'videos' && typeof _renderVideos === 'function') _renderVideos(); } catch (e) {}
 }
@@ -2660,6 +2662,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (/\/rese[nñ]as\/?$/i.test(_rpath) || hash === '#resenas' || hash === '#reseñas') {
     showView('resenas'); initResenasPage(); return;
   }
+  // Rutas públicas comerciales (no requieren sesión).
+  if (/\/intensivos\/?$/i.test(_rpath)) { showView('programas'); return; }
+  if (/\/membresia\/?$/i.test(_rpath) || /\/registro\/?$/i.test(_rpath)) { showView('membresia'); return; }
+  if (/\/sobre-nosotros\/?$/i.test(_rpath)) { showView('nosotros'); return; }
   if (hash === '#admin' || /\/admin\/?$/i.test(_rpath)) _wantAdmin = true;
   const _isLoginPath = /\/alumnos\/?$/i.test(_rpath) || hash === '#login';
   const _isPlatformPath = /\/plataforma\/?$/i.test(_rpath) || _wantAdmin;
@@ -2963,6 +2969,198 @@ async function enrollSubmit() {
   if (ring) { ring.classList.remove('border-transparent'); ring.classList.add('border-yellow-400','scs-glow'); }
   const precios = document.getElementById('membresia-precios');
   if (precios) setTimeout(() => (document.getElementById('precios-ring')||precios).scrollIntoView({ behavior: 'smooth', block: 'center' }), 400);
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PROGRAMAS INTENSIVOS — landing comercial (/intensivos)
+//  Datos en config.intensivos (sin tabla nueva). Editable desde el dashboard.
+// ═══════════════════════════════════════════════════════════
+const INTENSIVOS_WA = '46769184251';
+const INTENSIVOS_DEFAULT = {
+  convocatoria: { mes: 'MARZO 2027' },
+  hero: {
+    titulo: 'Habla sueco con más confianza en 8 semanas.',
+    sub: 'Programa intensivo online con Sophie, en grupos reducidos de solo 6 alumnos, diseñado para ayudarte a comunicarte con mayor seguridad.',
+    videoId: 'Yr4r2opFdFY'
+  },
+  precio: { porClase: 250, total: 4000, clases: 16, semanas: 8, minutos: 60 },
+  grupos: [
+    { id: 'g1', nivel: 'cero',  titulo: 'Desde cero a básico',  dias: 'Lunes y jueves',    horario: '18:30–19:30', cap: 6, ocup: 6, orden: 1, visible: true },
+    { id: 'g2', nivel: 'inter', titulo: 'Básico a intermedio',  dias: 'Lunes y jueves',    horario: '20:00–21:00', cap: 6, ocup: 6, orden: 2, visible: true },
+    { id: 'g3', nivel: 'cero',  titulo: 'Desde cero a básico',  dias: 'Martes y viernes',  horario: '18:00–19:00', cap: 6, ocup: 0, orden: 3, visible: true },
+    { id: 'g4', nivel: 'inter', titulo: 'Básico a intermedio',  dias: 'Martes y viernes',  horario: '19:30–20:30', cap: 6, ocup: 0, orden: 4, visible: true }
+  ]
+};
+function _intCfg() {
+  const c = (_stripeConfigCache && _stripeConfigCache.intensivos) || null;
+  return c && c.grupos ? c : INTENSIVOS_DEFAULT;
+}
+// Estado comercial de un grupo según plazas libres.
+function _intEstado(cap, ocup) {
+  cap = +cap || 6;
+  if (ocup === null || ocup === undefined || ocup === '') return { txt: 'Consultar disponibilidad', free: null, full: false, red: false, cfg: false };
+  const free = Math.max(0, cap - (+ocup || 0));
+  if (free <= 0) return { txt: 'Grupo completo', free: 0, full: true, red: true, cfg: true };
+  if (free === 1) return { txt: '¡Última plaza disponible!', free, full: false, red: true, cfg: true };
+  if (free === 2) return { txt: 'Últimas 2 plazas', free, full: false, red: true, cfg: true };
+  if (free === 3) return { txt: 'Solo quedan 3 plazas', free, full: false, red: false, cfg: true };
+  if (free >= cap) return { txt: 'Inscripciones abiertas', free, full: false, red: false, cfg: true };
+  return { txt: free + ' plazas disponibles', free, full: false, red: false, cfg: true };
+}
+function _intWaMsg(g, mes) {
+  if (!g) return 'Hola Sophie, estoy interesado en los programas intensivos de sueco. ¿Podrías enviarme información sobre las plazas disponibles?';
+  const m = (mes || '').toLowerCase();
+  return 'Hola Sophie, estoy interesado en reservar una plaza para el intensivo de ' + m + ', ' + (g.titulo || '').toLowerCase() + ', los ' + (g.dias || '').toLowerCase() + ' de ' + (g.horario || '') + '. ¿Cómo puedo inscribirme?';
+}
+function _intWaUrl(g, mes) { return 'https://wa.me/' + INTENSIVOS_WA + '?text=' + encodeURIComponent(_intWaMsg(g, mes)); }
+function _intPeople(cap, ocup) {
+  cap = +cap || 6; const o = (ocup === null || ocup === undefined || ocup === '') ? 0 : (+ocup || 0);
+  let s = '';
+  for (let i = 0; i < cap; i++) s += '<span style="font-size:26px;color:' + (i < o ? '#006AA7' : '#cbd5e1') + '">👤</span>';
+  return '<div style="display:flex;gap:2px;flex-wrap:wrap">' + s + '</div>';
+}
+// Barra superior de urgencia (estado automático).
+function _intBarra(cfg) {
+  const mes = (cfg.convocatoria && cfg.convocatoria.mes) || '';
+  const open = (cfg.grupos || []).filter(g => g.visible && g.ocup !== null && g.ocup !== undefined && g.ocup !== '');
+  const anyFree = open.some(g => (g.cap - g.ocup) > 0);
+  const low = open.some(g => { const f = g.cap - g.ocup; return f > 0 && f <= 2; });
+  let tag;
+  if (!open.length) tag = 'INSCRIPCIONES ABIERTAS';
+  else if (!anyFree) tag = 'GRUPOS COMPLETOS';
+  else if (low) tag = 'POCAS PLAZAS DISPONIBLES';
+  else tag = 'INSCRIPCIONES ABIERTAS';
+  return { mes, tag, full: open.length > 0 && !anyFree };
+}
+let _intFaqOpen = -1;
+function intFaq(i) { _intFaqOpen = (_intFaqOpen === i ? -1 : i); renderIntensivos(); }
+async function renderIntensivos() {
+  const root = document.getElementById('intensivos-root'); if (!root) return;
+  let cfg;
+  try { await getStripeConfig(); } catch (e) {}
+  cfg = _intCfg();
+  const esc = (typeof escHtml === 'function') ? escHtml : (x => String(x == null ? '' : x));
+  const mes = (cfg.convocatoria && cfg.convocatoria.mes) || '';
+  const barra = _intBarra(cfg);
+  const h = cfg.hero || {};
+  const pr = cfg.precio || {};
+  const grupos = (cfg.grupos || []).filter(g => g.visible !== false).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0));
+  const cero = grupos.filter(g => g.nivel === 'cero');
+  const inter = grupos.filter(g => g.nivel === 'inter');
+  // Ordena: disponibles primero, completos después.
+  const ord = arr => arr.slice().sort((a, b) => (_intEstado(a.cap, a.ocup).full ? 1 : 0) - (_intEstado(b.cap, b.ocup).full ? 1 : 0));
+  const card = g => {
+    const st = _intEstado(g.cap, g.ocup);
+    const badge = st.full
+      ? '<span style="position:absolute;top:0;right:0;background:#9ca3af;color:#fff;font-size:11px;font-weight:800;padding:6px 36px;transform:rotate(45deg) translate(28px,-6px);transform-origin:center">COMPLETO</span>'
+      : (st.cfg ? '<span class="text-[11px] font-black px-2.5 py-1 rounded-full" style="background:#dcfce7;color:#15803d">¡DISPONIBLE!</span>' : '<span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">Consultar</span>');
+    const icon = g.nivel === 'cero' ? '🌱' : '📊';
+    const msg = st.full ? '6 de 6 plazas' : (st.cfg ? ('Disponibles: <b>' + st.free + '</b>') : 'Cupo: 6 personas');
+    return `<div class="rounded-2xl border ${st.full ? 'border-gray-200 bg-gray-50 opacity-80' : 'border-gray-100 bg-white'} shadow p-5 relative overflow-hidden mb-4">
+      <div class="flex items-start justify-between gap-2 mb-1">
+        <div class="flex items-center gap-2"><span class="text-2xl">${icon}</span><div><div class="font-black text-gray-900 text-lg leading-tight">${esc(g.titulo)}</div><div class="text-xs text-gray-400">Inicio ${esc(mes)}</div></div></div>
+        ${st.full ? '' : badge}
+      </div>
+      ${st.full ? badge : ''}
+      <div class="text-sm text-gray-600 mt-2">🗓️ ${esc(g.dias)} · ⏰ ${esc(g.horario)} <span class="text-gray-400">(hora de Suecia)</span></div>
+      <div class="mt-3">${_intPeople(g.cap, g.ocup)}</div>
+      <div class="mt-2 text-sm font-bold ${st.red ? 'text-red-600' : (st.full ? 'text-gray-400' : 'text-gray-700')}">${st.txt}</div>
+      ${st.full
+        ? '<div class="mt-3 text-center text-sm font-black text-gray-400 py-3 rounded-xl bg-gray-100">COMPLETO</div>'
+        : `<a href="${_intWaUrl(g, mes)}" target="_blank" rel="noopener" class="block w-full mt-4 rounded-xl py-3.5 font-black text-center" style="background:#FECC02;color:#00335A"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:inline;vertical-align:-2px;margin-right:6px"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>Reservar mi plaza</a>`}
+    </div>`;
+  };
+  const faqs = [
+    ['¿Necesito saber sueco previamente?', 'Para «Desde cero a básico» no necesitas conocimientos previos. Para «Básico a intermedio» conviene entender algo de sueco y querer soltarte al hablar.'],
+    ['¿Qué nivel debo elegir?', 'Si empiezas de cero, elige «Desde cero a básico». Si ya entiendes pero te cuesta hablar, elige «Básico a intermedio». Si tienes dudas, escríbenos por WhatsApp y te orientamos.'],
+    ['¿Qué incluye el intensivo?', '16 clases intensivas en directo (8 semanas, 2 por semana), la membresía completa y la plataforma durante el programa, material de estudio en PDF y acompañamiento por WhatsApp.'],
+    ['¿Qué pasa si no puedo asistir a una clase?', 'Las clases quedan grabadas para que puedas repasarlas cuando quieras.'],
+    ['¿Cómo puedo reservar mi plaza?', 'Pulsa «Reservar mi plaza» en el grupo que quieras y nos escribes por WhatsApp. Sophie confirma tu plaza y el pago.'],
+    ['¿La plataforma y la membresía están incluidas?', 'Sí. Durante las 8 semanas del intensivo tienes la membresía y la plataforma incluidas, con una clase grupal adicional por semana.']
+  ];
+  const faqHtml = faqs.map((f, i) => `<div class="bg-white rounded-xl border border-gray-100 overflow-hidden mb-2">
+      <button onclick="intFaq(${i})" class="w-full text-left px-4 py-3.5 font-bold text-gray-800 text-sm flex items-center justify-between">${esc(f[0])}<span class="text-swe-blue">${_intFaqOpen === i ? '−' : '+'}</span></button>
+      ${_intFaqOpen === i ? `<div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed">${esc(f[1])}</div>` : ''}
+    </div>`).join('');
+  const waGeneral = 'https://wa.me/' + INTENSIVOS_WA + '?text=' + encodeURIComponent(_intWaMsg(null));
+  root.innerHTML = `
+    <!-- Barra urgencia -->
+    <div style="background:#0a3a5c;color:#fff;padding:10px 16px;text-align:center;font-weight:700;font-size:14px;">
+      📅 PRÓXIMO INTENSIVO: ${esc(barra.mes)} · <span style="background:#dc2626;color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;">${esc(barra.tag)}</span>
+    </div>
+    <!-- HERO -->
+    <div style="background:linear-gradient(160deg,#013a5e,#00243c);color:#fff;padding:40px 20px 48px;">
+      <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8 items-center">
+        <div>
+          <h1 class="text-3xl sm:text-4xl font-black leading-tight mb-4">${esc(h.titulo)}</h1>
+          <p class="text-blue-100 text-base leading-relaxed mb-5">${esc(h.sub)}</p>
+          <div class="flex gap-3 mb-6 flex-wrap">
+            <div class="bg-white/10 rounded-xl px-4 py-2 text-center"><div class="text-xl font-black">${pr.semanas || 8}</div><div class="text-xs text-blue-100">semanas</div></div>
+            <div class="bg-white/10 rounded-xl px-4 py-2 text-center"><div class="text-xl font-black">${pr.clases || 16}</div><div class="text-xs text-blue-100">clases</div></div>
+            <div class="bg-white/10 rounded-xl px-4 py-2 text-center"><div class="text-xl font-black">6</div><div class="text-xs text-blue-100">máx. alumnos</div></div>
+          </div>
+          <a href="${waGeneral}" target="_blank" rel="noopener" class="inline-block rounded-xl px-6 py-3.5 font-black" style="background:#FECC02;color:#00335A">Inscríbete ahora por WhatsApp →</a>
+        </div>
+        <div>
+          <div style="position:relative;padding-bottom:56.25%;height:0;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)">
+            <iframe src="https://www.youtube-nocookie.com/embed/${esc(h.videoId)}" title="Sueco con Sophie" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%"></iframe>
+          </div>
+        </div>
+      </div>
+    </div>
+    <!-- Identificación -->
+    <div class="max-w-3xl mx-auto px-4 py-10 text-center">
+      <h2 class="text-2xl font-black text-gray-900 mb-4">¿Entiendes sueco, pero todavía te cuesta hablarlo?</h2>
+      <p class="text-gray-600 leading-relaxed">Te bloqueas cuando te hablan en sueco, te cuesta construir tus frases y dependes del traductor. Con nuestros intensivos trabajarás el idioma de forma estructurada, con práctica real y acompañamiento de Sophie.</p>
+    </div>
+    <!-- Grupos -->
+    <div class="max-w-4xl mx-auto px-4 pb-4">
+      <h2 class="text-2xl font-black text-center text-gray-900 mb-6">Elige tu intensivo de sueco — ${esc(mes)}</h2>
+      <div class="grid md:grid-cols-2 gap-5">
+        <div>${ord(cero).map(card).join('') || '<div class="text-gray-400 text-sm">Sin grupos.</div>'}</div>
+        <div>${ord(inter).map(card).join('') || '<div class="text-gray-400 text-sm">Sin grupos.</div>'}</div>
+      </div>
+    </div>
+    <!-- Valor -->
+    <div class="max-w-4xl mx-auto px-4 py-8">
+      <h2 class="text-2xl font-black text-center text-gray-900 mb-2">Tu intensivo incluye mucho más</h2>
+      <p class="text-center text-gray-500 text-sm mb-6"><b>${pr.clases || 16} clases intensivas + 8 clases grupales = 24 clases en directo</b>, membresía y plataforma incluidas.</p>
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+        ${[['💻','Plataforma completa','Acceso durante las 8 semanas.'],['👥','Membresía incluida','Clase grupal extra por semana.'],['📚','Material de estudio','Recursos y PDF para practicar.'],['🗣️','Práctica real','Conversación, gramática y correcciones.'],['🎥','Clases grabadas','Repasa cuando quieras.'],['💬','Acompañamiento','Contacto por WhatsApp.']].map(b => `<div class="bg-white rounded-xl border border-gray-100 p-4 text-center"><div class="text-2xl mb-1">${b[0]}</div><div class="font-bold text-gray-800 text-sm">${b[1]}</div><div class="text-xs text-gray-500 mt-0.5">${b[2]}</div></div>`).join('')}
+      </div>
+      <div class="text-center mt-6"><span class="inline-block bg-blue-50 text-swe-blue font-bold rounded-xl px-5 py-3">Precio total del programa: <b>${(pr.total || 4000).toLocaleString('sv-SE')} SEK</b> · ${pr.clases || 16} clases de ${pr.minutos || 60} min</span></div>
+    </div>
+    <!-- Testimonios (placeholder hasta recibir videos) -->
+    <div id="intensivos-testimonios" class="max-w-4xl mx-auto px-4 py-6"></div>
+    <!-- FAQ -->
+    <div class="max-w-2xl mx-auto px-4 py-8">
+      <h2 class="text-2xl font-black text-center text-gray-900 mb-5">Preguntas frecuentes</h2>
+      ${faqHtml}
+      <p class="text-xs text-gray-400 text-center mt-4">Sueco con Sophie no es una institución oficial que otorga certificados de SFI.</p>
+    </div>
+    <!-- Cierre -->
+    <div style="background:linear-gradient(160deg,#013a5e,#00243c);color:#fff;padding:48px 20px;text-align:center;">
+      <h2 class="text-2xl sm:text-3xl font-black mb-3">Tu momento para avanzar en sueco es ahora.</h2>
+      <p class="text-blue-100 mb-6 max-w-xl mx-auto">Reserva tu plaza para el próximo intensivo (${esc(mes)}) y empieza a trabajar tu sueco con Sophie.</p>
+      <a href="${waGeneral}" target="_blank" rel="noopener" class="inline-block rounded-xl px-6 py-3.5 font-black" style="background:#FECC02;color:#00335A">Inscríbete ahora por WhatsApp →</a>
+    </div>
+    <!-- Botón fijo móvil -->
+    <a href="${waGeneral}" target="_blank" rel="noopener" class="md:hidden" style="position:fixed;bottom:16px;left:16px;right:16px;z-index:40;background:#25D366;color:#fff;text-align:center;border-radius:14px;padding:14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25)">Inscríbete por WhatsApp</a>
+  `;
+  try { renderIntensivosTestimonios(); } catch (e) {}
+}
+function renderIntensivosTestimonios() {
+  const box = document.getElementById('intensivos-testimonios'); if (!box) return;
+  const cfg = _intCfg();
+  const vids = (cfg.testimonios || []).filter(t => t && t.youtubeId && t.visible !== false);
+  if (!vids.length) { box.innerHTML = ''; return; }
+  const esc = (typeof escHtml === 'function') ? escHtml : (x => String(x == null ? '' : x));
+  box.innerHTML = `<h2 class="text-2xl font-black text-center text-gray-900 mb-5">Lo que dicen nuestros alumnos</h2>
+    <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4">${vids.map(t => `
+      <div class="bg-white rounded-xl border border-gray-100 overflow-hidden">
+        <div style="position:relative;padding-bottom:56.25%;height:0"><iframe src="https://www.youtube-nocookie.com/embed/${esc(t.youtubeId)}" frameborder="0" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%"></iframe></div>
+        <div class="p-3"><div class="font-bold text-gray-800 text-sm">${esc(t.nombre || '')}${t.pais ? ' · ' + esc(t.pais) : ''}</div>${t.frase ? `<div class="text-xs text-gray-500 mt-0.5">"${esc(t.frase)}"</div>` : ''}</div>
+      </div>`).join('')}</div>`;
 }
 
 // ── Landing /alumnos: precio mensual dinámico + reseñas reales ──
@@ -4291,6 +4489,7 @@ const AV2_NAV = [
   { group: 'Gestión', items: [
     { id: 'solicitudes', icon: '📥', label: 'Solicitudes', sub: 'Nuevos alumnos que se inscriben', on: true },
     { id: 'horarios', icon: '🗓️', label: 'Horarios', sub: 'Lo que ve el alumno en la web', on: true },
+    { id: 'intensivos', icon: '🚀', label: 'Programas intensivos', sub: 'Plazas y convocatoria', on: true },
     { id: 'usuarios', icon: '👥', label: 'Usuarios', sub: 'Alumnos, estado y progreso', on: true },
     { id: 'grupos', icon: '🗂️', label: 'Grupos', sub: 'Clases y cohortes', on: true },
     { id: 'cobros', icon: '💵', label: 'Cobros', sub: 'Pagos manuales / efectivo', on: true },
@@ -4361,6 +4560,7 @@ function av2Nav(section) {
   if (section === 'resumen') renderAv2Resumen();
   else if (section === 'solicitudes') renderAv2Solicitudes();
   else if (section === 'horarios') renderAv2Horarios();
+  else if (section === 'intensivos') renderAv2Intensivos();
   else if (section === 'usuarios') renderAv2Users();
   else if (section === 'grupos') renderAv2Grupos();
   else if (section === 'cobros') renderAv2Cobros();
@@ -4439,6 +4639,102 @@ async function horPublish(){
   if(btn){ btn.disabled=false; btn.textContent='✓ Publicar en la web'; }
   if(r && !r.error){ if(msg){ msg.textContent='¡Publicado! Ya se ve en la web. 🎉'; setTimeout(()=>{if(msg)msg.textContent='';},4000); } _horPaint(); }
   else if(msg){ msg.textContent=''; try{ showToast('No se pudo publicar','error'); }catch(e){} }
+}
+
+// ═══════════════════════════════════════════════════════════
+//  PROGRAMAS INTENSIVOS (admin) — gestión rápida de plazas + convocatoria.
+//  Se guarda en config.intensivos (sin tabla ni deploy). Publica con git push.
+// ═══════════════════════════════════════════════════════════
+let _int = null, _intLoaded = false;
+function _intUID() { return 'g' + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+async function renderAv2Intensivos() {
+  const c = document.getElementById('av2-content'); if (!c) return;
+  if (!_intLoaded) {
+    c.innerHTML = '<div class="text-center py-16 text-gray-400 text-sm">⏳ Cargando…</div>';
+    const cfg = await _av2RawConfig();
+    _int = (cfg.intensivos && cfg.intensivos.grupos) ? JSON.parse(JSON.stringify(cfg.intensivos)) : JSON.parse(JSON.stringify(INTENSIVOS_DEFAULT));
+    _intLoaded = true;
+  }
+  _intPaintAdmin();
+}
+function _intPaintAdmin() {
+  const c = document.getElementById('av2-content'); if (!c) return;
+  const esc = (typeof escHtml === 'function') ? escHtml : (x => String(x == null ? '' : x));
+  const gs = _int.grupos || [];
+  const cap = gs.reduce((t, g) => t + (+g.cap || 0), 0);
+  const ocup = gs.reduce((t, g) => t + (g.ocup == null ? 0 : (+g.ocup || 0)), 0);
+  const full = gs.filter(g => (+g.cap || 0) - (g.ocup == null ? 0 : +g.ocup) <= 0).length;
+  const h = _int.hero || {};
+  const card = (g, i) => {
+    const st = _intEstado(g.cap, g.ocup);
+    return `<div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-3">
+      <div class="flex items-center justify-between mb-2">
+        <input value="${esc(g.titulo || '').replace(/"/g,'&quot;')}" oninput="intField(${i},'titulo',this.value)" class="font-black text-gray-900 border-b border-transparent focus:border-gray-300 outline-none flex-1" />
+        <label class="text-xs font-bold flex items-center gap-1 ml-2"><input type="checkbox" ${g.visible!==false?'checked':''} onchange="intField(${i},'visible',this.checked)" class="accent-swe-blue"> Visible</label>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-sm">
+        <div><label class="block text-[11px] text-gray-400 font-bold">Nivel</label><select onchange="intField(${i},'nivel',this.value)" class="w-full border border-gray-200 rounded-lg px-2 py-1.5"><option value="cero" ${g.nivel==='cero'?'selected':''}>Desde cero</option><option value="inter" ${g.nivel==='inter'?'selected':''}>Básico a inter.</option></select></div>
+        <div><label class="block text-[11px] text-gray-400 font-bold">Días</label><input value="${esc(g.dias||'').replace(/"/g,'&quot;')}" oninput="intField(${i},'dias',this.value)" class="w-full border border-gray-200 rounded-lg px-2 py-1.5"></div>
+        <div><label class="block text-[11px] text-gray-400 font-bold">Horario</label><input value="${esc(g.horario||'').replace(/"/g,'&quot;')}" oninput="intField(${i},'horario',this.value)" class="w-full border border-gray-200 rounded-lg px-2 py-1.5"></div>
+        <div><label class="block text-[11px] text-gray-400 font-bold">Capacidad</label><input type="number" min="1" value="${+g.cap||6}" oninput="intField(${i},'cap',this.value)" class="w-full border border-gray-200 rounded-lg px-2 py-1.5"></div>
+      </div>
+      <div class="flex items-center gap-3 flex-wrap">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-gray-500">Ocupadas</span>
+          <button onclick="intOcup(${i},-1)" class="w-8 h-8 rounded-lg bg-gray-100 font-black">−</button>
+          <input type="number" min="0" value="${g.ocup==null?'':g.ocup}" oninput="intField(${i},'ocup',this.value)" placeholder="—" class="w-16 text-center border border-gray-200 rounded-lg px-2 py-1.5">
+          <button onclick="intOcup(${i},1)" class="w-8 h-8 rounded-lg bg-gray-100 font-black">+</button>
+        </div>
+        <span class="text-sm font-bold ${st.red?'text-red-600':(st.full?'text-gray-400':'text-green-600')}">${st.txt}</span>
+        <div class="ml-auto flex gap-1.5">
+          <button onclick="intOcupFull(${i})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200">Completo</button>
+          <button onclick="intOcupOpen(${i})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-green-50 text-green-700 border border-green-200">Reabrir</button>
+          <button onclick="intDup(${i})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-gray-50 border border-gray-200">Duplicar</button>
+          <button onclick="intDel(${i})" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg text-red-400">Eliminar</button>
+        </div>
+      </div>
+    </div>`;
+  };
+  c.innerHTML = _av2Head('Programas intensivos', 'Gestiona plazas y convocatoria. La web se actualiza al publicar.') + `
+    <div class="max-w-3xl">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-4">
+        ${[['Capacidad',cap],['Ocupadas',ocup],['Disponibles',Math.max(0,cap-ocup)],['Completos',full]].map(k=>`<div class="bg-white rounded-xl border border-gray-100 p-3 text-center"><div class="text-2xl font-black text-swe-blue">${k[1]}</div><div class="text-xs text-gray-400">${k[0]}</div></div>`).join('')}
+      </div>
+      <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 mb-4">
+        <div class="grid sm:grid-cols-2 gap-2 mb-2">
+          <div><label class="block text-[11px] text-gray-400 font-bold">Mes de la convocatoria</label><input value="${esc((_int.convocatoria&&_int.convocatoria.mes)||'').replace(/"/g,'&quot;')}" oninput="intConv(this.value)" class="w-full border border-gray-200 rounded-lg px-3 py-2"></div>
+          <div><label class="block text-[11px] text-gray-400 font-bold">Video YouTube (ID)</label><input value="${esc((h.videoId)||'').replace(/"/g,'&quot;')}" oninput="intHero('videoId',this.value)" class="w-full border border-gray-200 rounded-lg px-3 py-2"></div>
+        </div>
+        <label class="block text-[11px] text-gray-400 font-bold">Titular</label><input value="${esc(h.titulo||'').replace(/"/g,'&quot;')}" oninput="intHero('titulo',this.value)" class="w-full border border-gray-200 rounded-lg px-3 py-2 mb-2">
+        <label class="block text-[11px] text-gray-400 font-bold">Subtítulo</label><textarea oninput="intHero('sub',this.value)" rows="2" class="w-full border border-gray-200 rounded-lg px-3 py-2">${esc(h.sub||'')}</textarea>
+      </div>
+      <div class="text-sm font-bold text-gray-700 mb-2">Grupos</div>
+      ${gs.map(card).join('')}
+      <button onclick="intAdd()" class="w-full border-2 border-dashed border-swe-blue/30 text-swe-blue rounded-2xl py-3 font-bold text-sm hover:bg-blue-50 mb-5">➕ Añadir grupo</button>
+      <div class="flex items-center gap-3">
+        <button onclick="intPublish()" id="int-save" class="rounded-xl px-6 py-3 font-black text-white" style="background:#006AA7">✓ Publicar</button>
+        <span id="int-msg" class="text-sm font-bold text-green-600"></span>
+      </div>
+      ${_av2Note('Deja «Ocupadas» vacío para mostrar «Consultar disponibilidad». La barra superior y los estados se calculan solos.')}
+    </div>`;
+}
+function intField(i,k,v){ if(!_int.grupos[i])return; if(k==='cap'){v=Math.max(1,parseInt(v)||1);} if(k==='ocup'){ v=(v===''?null:Math.max(0,parseInt(v)||0)); const cap=+_int.grupos[i].cap||6; if(v!=null&&v>cap)v=cap; } if(k==='visible'){_int.grupos[i][k]=v;_intPaintAdmin();return;} _int.grupos[i][k]=v; if(k==='cap'||k==='nivel')_intPaintAdmin(); }
+function intOcup(i,d){ const g=_int.grupos[i]; if(!g)return; const cap=+g.cap||6; const cur=g.ocup==null?0:(+g.ocup||0); g.ocup=Math.max(0,Math.min(cap,cur+d)); _intPaintAdmin(); }
+function intOcupFull(i){ const g=_int.grupos[i]; if(g){g.ocup=+g.cap||6;_intPaintAdmin();} }
+function intOcupOpen(i){ const g=_int.grupos[i]; if(g){g.ocup=0;_intPaintAdmin();} }
+function intConv(v){ _int.convocatoria=_int.convocatoria||{}; _int.convocatoria.mes=v; }
+function intHero(k,v){ _int.hero=_int.hero||{}; _int.hero[k]=v; }
+function intAdd(){ _int.grupos.push({id:_intUID(),nivel:'cero',titulo:'Nuevo grupo',dias:'',horario:'',cap:6,ocup:0,orden:(_int.grupos.length+1),visible:true}); _intPaintAdmin(); }
+function intDup(i){ const g=JSON.parse(JSON.stringify(_int.grupos[i])); g.id=_intUID(); g.orden=(_int.grupos.length+1); _int.grupos.splice(i+1,0,g); _intPaintAdmin(); }
+function intDel(i){ if(!confirm('¿Eliminar este grupo?'))return; _int.grupos.splice(i,1); _intPaintAdmin(); }
+async function intPublish(){
+  const btn=document.getElementById('int-save'); const msg=document.getElementById('int-msg');
+  _int.grupos.forEach((g,i)=>{ if(!g.id)g.id=_intUID(); g.orden=i+1; });
+  if(btn){btn.disabled=true;btn.textContent='Guardando…';}
+  const r=await _av2SaveRawConfig({ intensivos:_int });
+  if(btn){btn.disabled=false;btn.textContent='✓ Publicar';}
+  if(r&&!r.error){ if(msg){msg.textContent='¡Publicado! 🎉'; setTimeout(()=>{if(msg)msg.textContent='';},4000);} }
+  else if(msg){ try{showToast('No se pudo publicar','error');}catch(e){} }
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -6266,6 +6562,7 @@ async function getStripeConfig() {
         studentNotifs: cfg.student_notifs || {},
         horarios: (Array.isArray(cfg.horarios) && cfg.horarios.length) ? cfg.horarios : DEFAULT_HORARIOS,
         horariosNota: cfg.horarios_nota || DEFAULT_HORARIOS_NOTA,
+        intensivos: (cfg.intensivos && cfg.intensivos.grupos) ? cfg.intensivos : null,
       };
     }
   } catch(e) {
