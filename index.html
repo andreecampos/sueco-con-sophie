@@ -18483,7 +18483,7 @@ window.addEventListener('load', () => {
 window.addEventListener('beforeunload', () => stopSpeech());
 
 // ── Navigation ───────────────────────────────────────────────
-const VIEW_URLS = { home: '/plataforma', login: '/alumnos', alumnos: '/', resenas: '/reseñas', videos: '/clases', 'admin-v2': '/admin', adminlogin: '/admin', programas: '/intensivos', membresia: '/membresia', nosotros: '/sobre-nosotros', plataforma: '/plataforma' };
+const VIEW_URLS = { home: '/plataforma', login: '/alumnos', alumnos: '/', resenas: '/reseñas', videos: '/clases', 'admin-v2': '/admin', adminlogin: '/admin', programas: '/intensivos', membresia: '/grupales', nosotros: '/sobre-nosotros', plataforma: '/plataforma' };
 
 // Login del panel profesional (/admin) — self-contained, con su propio manejo de error.
 // NOTA: nombre único (adminPanelLogin) para NO colisionar con la adminLogin() clásica.
@@ -21051,7 +21051,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   }
   // Rutas públicas comerciales (no requieren sesión).
   if (/\/intensivos\/?$/i.test(_rpath)) { showView('programas'); return; }
-  if (/\/membresia\/?$/i.test(_rpath) || /\/registro\/?$/i.test(_rpath)) { showView('membresia'); return; }
+  if (/\/grupales\/?$/i.test(_rpath) || /\/membresia\/?$/i.test(_rpath) || /\/registro\/?$/i.test(_rpath)) { showView('membresia'); return; }
   if (/\/sobre-nosotros\/?$/i.test(_rpath)) { showView('nosotros'); return; }
   if (hash === '#admin' || /\/admin\/?$/i.test(_rpath)) _wantAdmin = true;
   const _isLoginPath = /\/alumnos\/?$/i.test(_rpath) || hash === '#login';
@@ -21389,7 +21389,7 @@ function _intEstado(cap, ocup) {
   const free = Math.max(0, cap - (+ocup || 0));
   if (free <= 0) return { txt: 'Grupo completo', free: 0, full: true, red: false, cfg: true, color: GRAY };
   if (free === 1) return { txt: 'Última plaza', free, full: false, red: true, cfg: true, color: RED };
-  if (free === 2) return { txt: 'Últimas 2 plazas', free, full: false, red: false, cfg: true, color: ORANGE };
+  if (free === 2) return { txt: 'Últimas 2 plazas', free, full: false, red: true, cfg: true, color: RED };
   if (free === 3) return { txt: 'Solo quedan 3 plazas', free, full: false, red: false, cfg: true, color: GREEN };
   if (free >= cap) return { txt: '¡DISPONIBLE!', free, full: false, red: false, cfg: true, color: GREEN };
   return { txt: free + ' plazas disponibles', free, full: false, red: false, cfg: true, color: GREEN };
@@ -22883,7 +22883,7 @@ const AV2_NAV = [
   { group: 'Gestión', items: [
     { id: 'solicitudes', icon: '📥', label: 'Solicitudes', sub: 'Nuevos alumnos que se inscriben', on: true },
     { id: 'horarios', icon: '🗓️', label: 'Horarios', sub: 'Lo que ve el alumno en la web', on: true },
-    { id: 'intensivos', icon: '🚀', label: 'Programas intensivos', sub: 'Plazas y convocatoria', on: true },
+    { id: 'intensivos', icon: '🚀', label: 'Intensivos', sub: 'Plazas y convocatoria', on: true },
     { id: 'usuarios', icon: '👥', label: 'Usuarios', sub: 'Alumnos, estado y progreso', on: true },
     { id: 'grupos', icon: '🗂️', label: 'Grupos', sub: 'Clases y cohortes', on: true },
     { id: 'cobros', icon: '💵', label: 'Cobros', sub: 'Pagos manuales / efectivo', on: true },
