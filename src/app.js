@@ -2981,7 +2981,7 @@ const INTENSIVOS_WA = '46769184251';
 const INTENSIVOS_DEFAULT = {
   convocatoria: { mes: 'Marzo', anio: '2027' },
   hero: {
-    sub: 'Programa intensivo online de 8 semanas con Sophie. Disfruta de 24 clases, acceso completo a nuestra plataforma y acompañamiento durante todo el programa.',
+    sub: 'En 8 semanas no solo aprenderás sueco: vas a perder el miedo a hablarlo con los métodos de Sophie. Tienes acceso al programa intensivo y a las clases grupales. Todo en uno.',
     videoId: 'Yr4r2opFdFY'
   },
   precio: { total: 4000, semanas: 8, clasesInt: 16, clasesGrupo: 8, minutos: 60 },
@@ -3006,7 +3006,7 @@ function _intEstado(cap, ocup) {
   if (free === 1) return { txt: 'Última plaza', free, full: false, red: true, cfg: true, color: RED };
   if (free === 2) return { txt: 'Últimas 2 plazas', free, full: false, red: false, cfg: true, color: ORANGE };
   if (free === 3) return { txt: 'Solo quedan 3 plazas', free, full: false, red: false, cfg: true, color: GREEN };
-  if (free >= cap) return { txt: 'Inscripciones abiertas', free, full: false, red: false, cfg: true, color: GREEN };
+  if (free >= cap) return { txt: '¡DISPONIBLE!', free, full: false, red: false, cfg: true, color: GREEN };
   return { txt: free + ' plazas disponibles', free, full: false, red: false, cfg: true, color: GREEN };
 }
 function _intWaMsg(g, mes) {
@@ -3100,19 +3100,30 @@ async function renderIntensivos() {
     <div style="background:#e11d2b;color:#fff;padding:12px 16px;text-align:center;font-weight:800;font-size:15px;letter-spacing:.3px">
       <span style="opacity:.55">«</span> ${_icn('cal','#fff',17)} PRÓXIMO INTENSIVO: ${esc((barra.mes||'').toUpperCase())} · ${esc(barra.tag)} <span style="opacity:.55">»</span>
     </div>
-    <div style="background:linear-gradient(120deg,rgba(5,45,73,.90) 0%,rgba(5,45,73,.72) 45%,rgba(3,30,53,.80) 100%),url('assets/hero-bg.jpg');background-size:cover;background-position:center;color:#fff;padding:44px 20px 52px">
-      <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 items-center">
-        <div>
-          <h1 style="font-size:46px;line-height:1.08;font-weight:900;margin-bottom:16px">Aprende sueco y <span style="color:#FECC02">pierde el miedo</span> a hablarlo.</h1>
-          <p style="color:#dbe7f2;font-size:17px;line-height:1.5;margin-bottom:12px;max-width:460px">${esc(h.sub)}</p>
-          <div style="display:flex;align-items:flex-start;gap:8px;color:#cfe0ef;font-size:14px;line-height:1.4;margin-bottom:22px;max-width:460px">${_icn('target', '#FECC02', 18)}<span>Nuestro objetivo: darte todas las herramientas que necesitas para aprender sueco con confianza.</span></div>
-          <div style="display:flex;gap:14px;margin-bottom:26px;flex-wrap:wrap">
-            ${[['cal', pr.semanas || 8, 'semanas'], ['play', totalClases, 'clases'], ['users', 'Máx. 6', 'por grupo']].map(x => `<div style="text-align:center">${_icn(x[0], '#FECC02', 30)}<div style="font-size:22px;font-weight:900;color:#FECC02;margin-top:4px">${x[1]}</div><div style="font-size:13px;color:#cfe0ef">${x[2]}</div></div>`).join('<div style="width:1px;background:rgba(255,255,255,.2)"></div>')}
-          </div>
-          <a href="${waGeneral}" target="_blank" rel="noopener" style="display:inline-block;background:#FECC02;color:#00335A;border-radius:14px;padding:15px 26px;font-weight:900;font-size:17px;text-decoration:none">${_INT_WA_SVG}Inscríbete ahora por WhatsApp →</a>
+    <style>
+      .int-hero-grid{display:grid;gap:18px 32px;grid-template-columns:1fr;grid-template-areas:'txt' 'vid' 'act'}
+      .int-h1{font-size:clamp(27px,6.6vw,46px);line-height:1.1;font-weight:900;margin-bottom:12px}
+      .int-sub{color:#dbe7f2;font-size:clamp(14px,3.6vw,17px);line-height:1.45;margin-bottom:10px;max-width:480px}
+      .int-obj{display:flex;align-items:flex-start;gap:8px;color:#cfe0ef;font-size:13px;line-height:1.4;max-width:480px}
+      .int-video{position:relative;padding-bottom:56.25%;height:0;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.4);background:#06203a}
+      .int-ind{display:flex;gap:12px;margin:16px 0;flex-wrap:wrap}
+      @media(min-width:1024px){.int-hero-grid{grid-template-columns:1.05fr 1.2fr;grid-template-areas:'txt vid' 'act vid';align-items:center}.int-obj{margin-bottom:6px}}
+    </style>
+    <div style="background:linear-gradient(120deg,rgba(5,45,73,.90) 0%,rgba(5,45,73,.72) 45%,rgba(3,30,53,.80) 100%),url('assets/hero-bg.jpg');background-size:cover;background-position:center;color:#fff;padding:26px 18px 30px">
+      <div class="max-w-6xl mx-auto int-hero-grid">
+        <div style="grid-area:txt">
+          <h1 class="int-h1">Aprende sueco y <span style="color:#FECC02">pierde el miedo</span> a hablarlo.</h1>
+          <p class="int-sub">${esc(h.sub)}</p>
+          <div class="int-obj">${_icn('target', '#FECC02', 18)}<span>Nuestro objetivo: darte las herramientas para aprender sueco con confianza.</span></div>
         </div>
-        <div style="position:relative;padding-bottom:56.25%;height:0;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4)">
-          <iframe src="https://www.youtube-nocookie.com/embed/${esc(h.videoId)}" title="Sueco con Sophie" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%"></iframe>
+        <div style="grid-area:vid">
+          <div class="int-video"><iframe src="https://www.youtube-nocookie.com/embed/${esc(h.videoId)}" title="Sueco con Sophie" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%"></iframe></div>
+        </div>
+        <div style="grid-area:act">
+          <div class="int-ind">
+            ${[['cal', pr.semanas || 8, 'semanas'], ['play', totalClases, 'clases'], ['users', 'Máx. 6', 'por grupo']].map(x => `<div style="text-align:center">${_icn(x[0], '#FECC02', 28)}<div style="font-size:20px;font-weight:900;color:#FECC02;margin-top:2px">${x[1]}</div><div style="font-size:12px;color:#cfe0ef">${x[2]}</div></div>`).join('<div style="width:1px;background:rgba(255,255,255,.2)"></div>')}
+          </div>
+          <a href="${waGeneral}" target="_blank" rel="noopener" style="display:inline-block;background:#FECC02;color:#00335A;border-radius:14px;padding:14px 24px;font-weight:900;font-size:16px;text-decoration:none">${_INT_WA_SVG}Inscríbete ahora por WhatsApp →</a>
         </div>
       </div>
     </div>
