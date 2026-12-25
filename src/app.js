@@ -3015,9 +3015,10 @@ function _intWaMsg(g, mes) {
 function _intWaUrl(g, mes) { return 'https://wa.me/' + INTENSIVOS_WA + '?text=' + encodeURIComponent(_intWaMsg(g, mes)); }
 function _intPeople(cap, ocup) {
   cap = +cap || 6; const o = (ocup === null || ocup === undefined || ocup === '') ? 0 : (+ocup || 0);
+  const person = c => '<svg width="26" height="26" viewBox="0 0 24 24" fill="' + c + '"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>';
   let s = '';
-  for (let i = 0; i < cap; i++) s += '<span style="font-size:26px;color:' + (i < o ? '#006AA7' : '#cbd5e1') + '">👤</span>';
-  return '<div style="display:flex;gap:2px;flex-wrap:wrap">' + s + '</div>';
+  for (let i = 0; i < cap; i++) s += person(i < o ? '#006AA7' : '#cbd5e1');
+  return '<div style="display:flex;gap:3px;flex-wrap:wrap">' + s + '</div>';
 }
 // Barra superior de urgencia (estado automático).
 function _intBarra(cfg) {
@@ -3032,123 +3033,96 @@ function _intBarra(cfg) {
   else tag = 'INSCRIPCIONES ABIERTAS';
   return { mes, tag, full: open.length > 0 && !anyFree };
 }
-let _intFaqOpen = -1;
-function intFaq(i) { _intFaqOpen = (_intFaqOpen === i ? -1 : i); renderIntensivos(); }
+const _INT_WA_SVG = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" style="display:inline;vertical-align:-3px;margin-right:6px"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>';
 async function renderIntensivos() {
   const root = document.getElementById('intensivos-root'); if (!root) return;
-  let cfg;
   try { await getStripeConfig(); } catch (e) {}
-  cfg = _intCfg();
+  const cfg = _intCfg();
   const esc = (typeof escHtml === 'function') ? escHtml : (x => String(x == null ? '' : x));
   const mes = (cfg.convocatoria && cfg.convocatoria.mes) || '';
   const barra = _intBarra(cfg);
-  const h = cfg.hero || {};
-  const pr = cfg.precio || {};
+  const h = cfg.hero || {}; const pr = cfg.precio || {};
   const grupos = (cfg.grupos || []).filter(g => g.visible !== false).slice().sort((a, b) => (a.orden || 0) - (b.orden || 0));
   const cero = grupos.filter(g => g.nivel === 'cero');
   const inter = grupos.filter(g => g.nivel === 'inter');
-  // Ordena: disponibles primero, completos después.
-  const ord = arr => arr.slice().sort((a, b) => (_intEstado(a.cap, a.ocup).full ? 1 : 0) - (_intEstado(b.cap, b.ocup).full ? 1 : 0));
-  const card = g => {
+  const card = (g, idx) => {
     const st = _intEstado(g.cap, g.ocup);
-    const badge = st.full
-      ? '<span style="position:absolute;top:0;right:0;background:#9ca3af;color:#fff;font-size:11px;font-weight:800;padding:6px 36px;transform:rotate(45deg) translate(28px,-6px);transform-origin:center">COMPLETO</span>'
-      : (st.cfg ? '<span class="text-[11px] font-black px-2.5 py-1 rounded-full" style="background:#dcfce7;color:#15803d">¡DISPONIBLE!</span>' : '<span class="text-[11px] font-black px-2.5 py-1 rounded-full bg-gray-100 text-gray-500">Consultar</span>');
+    const num = idx + 1;
+    const tint = g.nivel === 'cero' ? '#e7f6ec' : '#eee9fb';
     const icon = g.nivel === 'cero' ? '🌱' : '📊';
-    const msg = st.full ? '6 de 6 plazas' : (st.cfg ? ('Disponibles: <b>' + st.free + '</b>') : 'Cupo: 6 personas');
-    return `<div class="rounded-2xl border ${st.full ? 'border-gray-200 bg-gray-50 opacity-80' : 'border-gray-100 bg-white'} shadow p-5 relative overflow-hidden mb-4">
-      <div class="flex items-start justify-between gap-2 mb-1">
-        <div class="flex items-center gap-2"><span class="text-2xl">${icon}</span><div><div class="font-black text-gray-900 text-lg leading-tight">${esc(g.titulo)}</div><div class="text-xs text-gray-400">Inicio ${esc(mes)}</div></div></div>
-        ${st.full ? '' : badge}
+    const ribbon = st.full ? '<div style="position:absolute;top:14px;right:-34px;transform:rotate(45deg);background:#6b7280;color:#fff;font-size:11px;font-weight:800;padding:5px 40px;">COMPLETO</div>' : '';
+    const topBadge = st.full ? '' : (st.cfg ? '<span style="background:#16a34a;color:#fff;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px">¡DISPONIBLE!</span>' : '<span style="background:#e5e7eb;color:#6b7280;font-size:11px;font-weight:800;padding:4px 10px;border-radius:999px">Consultar</span>');
+    const availBadge = st.full
+      ? '<span style="background:#fde2e2;color:#dc2626;font-weight:800;font-size:13px;padding:6px 14px;border-radius:10px">COMPLETO</span>'
+      : (st.cfg ? `<span style="background:${st.red?'#fde2e2':'#dcfce7'};color:${st.red?'#dc2626':'#15803d'};font-weight:800;font-size:13px;padding:6px 14px;border-radius:10px;text-align:center;line-height:1.1">Disponibles:<br><b style="font-size:15px">${st.free} plaza${st.free===1?'':'s'}</b></span>` : '');
+    const peopleLabel = st.full ? '6 de 6 plazas' : (st.cfg ? ('Cupo total: ' + (g.cap || 6) + ' personas') : 'Cupo: ' + (g.cap || 6) + ' personas');
+    return `<div style="position:relative;overflow:hidden;background:${st.full ? '#f8fafc' : '#fff'};border:1px solid ${st.full ? '#e5e7eb' : '#eef1f5'};border-radius:20px;padding:22px;margin-bottom:18px;box-shadow:0 6px 20px rgba(10,40,70,.06);${st.full ? 'opacity:.85' : ''}">
+      ${ribbon}
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div style="width:52px;height:52px;border-radius:14px;background:${tint};display:flex;align-items:center;justify-content:center;font-size:26px">${icon}</div>
+          <div><div style="font-size:20px;font-weight:800;color:#0b2a45;line-height:1.1">${esc(g.titulo)}</div><div style="font-size:14px;color:#64748b;margin-top:2px">Grupo ${num} · ${esc(g.dias)}</div></div>
+        </div>
+        ${st.full ? '' : topBadge}
       </div>
-      ${st.full ? badge : ''}
-      <div class="text-sm text-gray-600 mt-2">🗓️ ${esc(g.dias)} · ⏰ ${esc(g.horario)} <span class="text-gray-400">(hora de Suecia)</span></div>
-      <div class="mt-3">${_intPeople(g.cap, g.ocup)}</div>
-      <div class="mt-2 text-sm font-bold ${st.red ? 'text-red-600' : (st.full ? 'text-gray-400' : 'text-gray-700')}">${st.txt}</div>
+      <div style="display:flex;align-items:center;gap:8px;color:#334155;font-size:16px;margin-bottom:6px">🕐 ${esc(g.horario)}</div>
+      <div style="display:flex;align-items:center;gap:8px;color:#334155;font-size:15px;margin-bottom:12px">👥 ${peopleLabel}</div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        ${_intPeople(g.cap, g.ocup)}
+        ${availBadge}
+      </div>
       ${st.full
-        ? '<div class="mt-3 text-center text-sm font-black text-gray-400 py-3 rounded-xl bg-gray-100">COMPLETO</div>'
-        : `<a href="${_intWaUrl(g, mes)}" target="_blank" rel="noopener" class="block w-full mt-4 rounded-xl py-3.5 font-black text-center" style="background:#FECC02;color:#00335A"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" style="display:inline;vertical-align:-2px;margin-right:6px"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.096 3.2 5.077 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>Reservar mi plaza</a>`}
+        ? ''
+        : `<a href="${_intWaUrl(g, mes)}" target="_blank" rel="noopener" style="display:block;width:100%;margin-top:16px;border-radius:14px;padding:14px;font-weight:800;text-align:center;background:#FECC02;color:#00335A;text-decoration:none;font-size:16px">${_INT_WA_SVG}Reservar mi plaza →</a>`}
     </div>`;
   };
-  const faqs = [
-    ['¿Necesito saber sueco previamente?', 'Para «Desde cero a básico» no necesitas conocimientos previos. Para «Básico a intermedio» conviene entender algo de sueco y querer soltarte al hablar.'],
-    ['¿Qué nivel debo elegir?', 'Si empiezas de cero, elige «Desde cero a básico». Si ya entiendes pero te cuesta hablar, elige «Básico a intermedio». Si tienes dudas, escríbenos por WhatsApp y te orientamos.'],
-    ['¿Qué incluye el intensivo?', '16 clases intensivas en directo (8 semanas, 2 por semana), la membresía completa y la plataforma durante el programa, material de estudio en PDF y acompañamiento por WhatsApp.'],
-    ['¿Qué pasa si no puedo asistir a una clase?', 'Las clases quedan grabadas para que puedas repasarlas cuando quieras.'],
-    ['¿Cómo puedo reservar mi plaza?', 'Pulsa «Reservar mi plaza» en el grupo que quieras y nos escribes por WhatsApp. Sophie confirma tu plaza y el pago.'],
-    ['¿La plataforma y la membresía están incluidas?', 'Sí. Durante las 8 semanas del intensivo tienes la membresía y la plataforma incluidas, con una clase grupal adicional por semana.']
-  ];
-  const faqHtml = faqs.map((f, i) => `<div class="bg-white rounded-xl border border-gray-100 overflow-hidden mb-2">
-      <button onclick="intFaq(${i})" class="w-full text-left px-4 py-3.5 font-bold text-gray-800 text-sm flex items-center justify-between">${esc(f[0])}<span class="text-swe-blue">${_intFaqOpen === i ? '−' : '+'}</span></button>
-      ${_intFaqOpen === i ? `<div class="px-4 pb-4 text-sm text-gray-600 leading-relaxed">${esc(f[1])}</div>` : ''}
-    </div>`).join('');
   const waGeneral = 'https://wa.me/' + INTENSIVOS_WA + '?text=' + encodeURIComponent(_intWaMsg(null));
   root.innerHTML = `
-    <!-- Barra urgencia -->
-    <div style="background:#0a3a5c;color:#fff;padding:10px 16px;text-align:center;font-weight:700;font-size:14px;">
-      📅 PRÓXIMO INTENSIVO: ${esc(barra.mes)} · <span style="background:#dc2626;color:#fff;border-radius:999px;padding:3px 12px;font-weight:800;">${esc(barra.tag)}</span>
+    <div style="background:#e11d2b;color:#fff;padding:12px 16px;text-align:center;font-weight:800;font-size:15px;letter-spacing:.3px">
+      <span style="opacity:.6">«</span> 📅 PRÓXIMO INTENSIVO: ${esc(barra.mes)} · ${esc(barra.tag)} <span style="opacity:.6">»</span>
     </div>
-    <!-- HERO -->
-    <div style="background:linear-gradient(160deg,#013a5e,#00243c);color:#fff;padding:40px 20px 48px;">
-      <div class="max-w-5xl mx-auto grid lg:grid-cols-2 gap-8 items-center">
+    <div style="background:linear-gradient(140deg,#0a4f86 0%,#01233c 100%);color:#fff;padding:44px 20px 52px">
+      <div class="max-w-6xl mx-auto grid lg:grid-cols-2 gap-10 items-center">
         <div>
-          <h1 class="text-3xl sm:text-4xl font-black leading-tight mb-4">${esc(h.titulo)}</h1>
-          <p class="text-blue-100 text-base leading-relaxed mb-5">${esc(h.sub)}</p>
-          <div class="flex gap-3 mb-6 flex-wrap">
-            <div class="bg-white/10 rounded-xl px-4 py-2 text-center"><div class="text-xl font-black">${pr.semanas || 8}</div><div class="text-xs text-blue-100">semanas</div></div>
-            <div class="bg-white/10 rounded-xl px-4 py-2 text-center"><div class="text-xl font-black">${pr.clases || 16}</div><div class="text-xs text-blue-100">clases</div></div>
-            <div class="bg-white/10 rounded-xl px-4 py-2 text-center"><div class="text-xl font-black">6</div><div class="text-xs text-blue-100">máx. alumnos</div></div>
+          <h1 style="font-size:46px;line-height:1.05;font-weight:900;margin-bottom:18px">Habla sueco con confianza en <span style="color:#FECC02;font-style:italic">tiempo récord</span></h1>
+          <p style="color:#cfe0ef;font-size:17px;line-height:1.5;margin-bottom:22px;max-width:420px">${esc(h.sub)}</p>
+          <div style="display:flex;gap:14px;margin-bottom:26px;flex-wrap:wrap">
+            ${[['📅', pr.semanas || 8, 'semanas'], ['▶️', pr.clases || 16, 'clases'], ['👥', 'Máx. 6', 'personas']].map(x => `<div style="text-align:center"><div style="font-size:30px">${x[0]}</div><div style="font-size:22px;font-weight:900;color:#FECC02">${x[1]}</div><div style="font-size:13px;color:#cfe0ef">${x[2]}</div></div>`).join('<div style="width:1px;background:rgba(255,255,255,.2)"></div>')}
           </div>
-          <a href="${waGeneral}" target="_blank" rel="noopener" class="inline-block rounded-xl px-6 py-3.5 font-black" style="background:#FECC02;color:#00335A">Inscríbete ahora por WhatsApp →</a>
+          <a href="${waGeneral}" target="_blank" rel="noopener" style="display:inline-block;background:#FECC02;color:#00335A;border-radius:14px;padding:15px 26px;font-weight:900;font-size:17px;text-decoration:none">${_INT_WA_SVG}Inscríbete ahora por WhatsApp →</a>
         </div>
-        <div>
-          <div style="position:relative;padding-bottom:56.25%;height:0;border-radius:16px;overflow:hidden;box-shadow:0 20px 50px rgba(0,0,0,.3)">
-            <iframe src="https://www.youtube-nocookie.com/embed/${esc(h.videoId)}" title="Sueco con Sophie" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%"></iframe>
-          </div>
+        <div style="position:relative;padding-bottom:56.25%;height:0;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.4)">
+          <iframe src="https://www.youtube-nocookie.com/embed/${esc(h.videoId)}" title="Sueco con Sophie" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen style="position:absolute;inset:0;width:100%;height:100%"></iframe>
         </div>
       </div>
     </div>
-    <!-- Identificación -->
-    <div class="max-w-3xl mx-auto px-4 py-10 text-center">
-      <h2 class="text-2xl font-black text-gray-900 mb-4">¿Entiendes sueco, pero todavía te cuesta hablarlo?</h2>
-      <p class="text-gray-600 leading-relaxed">Te bloqueas cuando te hablan en sueco, te cuesta construir tus frases y dependes del traductor. Con nuestros intensivos trabajarás el idioma de forma estructurada, con práctica real y acompañamiento de Sophie.</p>
-    </div>
-    <!-- Grupos -->
-    <div class="max-w-4xl mx-auto px-4 pb-4">
-      <h2 class="text-2xl font-black text-center text-gray-900 mb-6">Elige tu intensivo de sueco — ${esc(mes)}</h2>
-      <div class="grid md:grid-cols-2 gap-5">
-        <div>${ord(cero).map(card).join('') || '<div class="text-gray-400 text-sm">Sin grupos.</div>'}</div>
-        <div>${ord(inter).map(card).join('') || '<div class="text-gray-400 text-sm">Sin grupos.</div>'}</div>
+    <div class="max-w-5xl mx-auto px-4 pt-10 pb-2">
+      <h2 style="text-align:center;font-size:30px;font-weight:900;color:#0b2a45;margin-bottom:26px">Elige tu grupo intensivo — ${esc(mes)}</h2>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>${cero.map((g,i)=>card(g,i)).join('') || '<div style="color:#94a3b8">Sin grupos.</div>'}</div>
+        <div>${inter.map((g,i)=>card(g,i)).join('') || '<div style="color:#94a3b8">Sin grupos.</div>'}</div>
       </div>
     </div>
-    <!-- Valor -->
-    <div class="max-w-4xl mx-auto px-4 py-8">
-      <h2 class="text-2xl font-black text-center text-gray-900 mb-2">Tu intensivo incluye mucho más</h2>
-      <p class="text-center text-gray-500 text-sm mb-6"><b>${pr.clases || 16} clases intensivas + 8 clases grupales = 24 clases en directo</b>, membresía y plataforma incluidas.</p>
-      <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
-        ${[['💻','Plataforma completa','Acceso durante las 8 semanas.'],['👥','Membresía incluida','Clase grupal extra por semana.'],['📚','Material de estudio','Recursos y PDF para practicar.'],['🗣️','Práctica real','Conversación, gramática y correcciones.'],['🎥','Clases grabadas','Repasa cuando quieras.'],['💬','Acompañamiento','Contacto por WhatsApp.']].map(b => `<div class="bg-white rounded-xl border border-gray-100 p-4 text-center"><div class="text-2xl mb-1">${b[0]}</div><div class="font-bold text-gray-800 text-sm">${b[1]}</div><div class="text-xs text-gray-500 mt-0.5">${b[2]}</div></div>`).join('')}
+    <div class="max-w-5xl mx-auto px-4 py-8">
+      <div style="background:#eef4fb;border-radius:22px;padding:26px 22px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center">
+        <div style="font-size:24px;font-weight:900;color:#0b2a45;line-height:1.1;flex-shrink:0">Tu intensivo<br>incluye<br><span style="color:#FECC02;-webkit-text-stroke:0">mucho más:</span></div>
+        ${[['💻','Acceso completo a la plataforma (8 semanas)'],['👥','Membresía + clases grupales (semanales)'],['📚','Material de estudio en PDF'],['💬','Práctica real y correcciones personalizadas'],['🎧','Acompañamiento por WhatsApp']].map(b=>`<div style="text-align:center;max-width:140px"><div style="font-size:30px;color:#006AA7">${b[0]}</div><div style="font-size:13px;color:#334155;font-weight:600;margin-top:6px;line-height:1.3">${b[1]}</div></div>`).join('')}
       </div>
-      <div class="text-center mt-6"><span class="inline-block bg-blue-50 text-swe-blue font-bold rounded-xl px-5 py-3">Precio total del programa: <b>${(pr.total || 4000).toLocaleString('sv-SE')} SEK</b> · ${pr.clases || 16} clases de ${pr.minutos || 60} min</span></div>
     </div>
-    <!-- Testimonios (placeholder hasta recibir videos) -->
-    <div id="intensivos-testimonios" class="max-w-4xl mx-auto px-4 py-6"></div>
-    <!-- FAQ -->
-    <div class="max-w-2xl mx-auto px-4 py-8">
-      <h2 class="text-2xl font-black text-center text-gray-900 mb-5">Preguntas frecuentes</h2>
-      ${faqHtml}
-      <p class="text-xs text-gray-400 text-center mt-4">Sueco con Sophie no es una institución oficial que otorga certificados de SFI.</p>
+    <div id="intensivos-testimonios" class="max-w-5xl mx-auto px-4 py-6"></div>
+    <div style="background:linear-gradient(140deg,#0a4f86,#01233c);color:#fff;padding:52px 20px">
+      <div class="max-w-5xl mx-auto flex items-center justify-between gap-6 flex-wrap">
+        <div style="flex:1;min-width:260px">
+          <h2 style="font-size:36px;font-weight:900;line-height:1.1">Reserva tu plaza hoy<br>y empieza <span style="color:#FECC02">en ${esc((mes.split(' ')[0]||mes).toLowerCase())}</span>.</h2>
+        </div>
+        <a href="${waGeneral}" target="_blank" rel="noopener" style="background:#FECC02;color:#00335A;border-radius:14px;padding:16px 28px;font-weight:900;font-size:18px;text-decoration:none;flex-shrink:0">${_INT_WA_SVG}Inscríbete ahora por WhatsApp →</a>
+      </div>
     </div>
-    <!-- Cierre -->
-    <div style="background:linear-gradient(160deg,#013a5e,#00243c);color:#fff;padding:48px 20px;text-align:center;">
-      <h2 class="text-2xl sm:text-3xl font-black mb-3">Tu momento para avanzar en sueco es ahora.</h2>
-      <p class="text-blue-100 mb-6 max-w-xl mx-auto">Reserva tu plaza para el próximo intensivo (${esc(mes)}) y empieza a trabajar tu sueco con Sophie.</p>
-      <a href="${waGeneral}" target="_blank" rel="noopener" class="inline-block rounded-xl px-6 py-3.5 font-black" style="background:#FECC02;color:#00335A">Inscríbete ahora por WhatsApp →</a>
-    </div>
-    <!-- Botón fijo móvil -->
-    <a href="${waGeneral}" target="_blank" rel="noopener" class="md:hidden" style="position:fixed;bottom:16px;left:16px;right:16px;z-index:40;background:#25D366;color:#fff;text-align:center;border-radius:14px;padding:14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25)">Inscríbete por WhatsApp</a>
+    <a href="${waGeneral}" target="_blank" rel="noopener" class="md:hidden" style="position:fixed;bottom:16px;left:16px;right:16px;z-index:40;background:#25D366;color:#fff;text-align:center;border-radius:14px;padding:14px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.25);text-decoration:none">${_INT_WA_SVG}Inscríbete por WhatsApp</a>
   `;
   try { renderIntensivosTestimonios(); } catch (e) {}
 }
+
 function renderIntensivosTestimonios() {
   const box = document.getElementById('intensivos-testimonios'); if (!box) return;
   const cfg = _intCfg();
