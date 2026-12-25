@@ -3015,11 +3015,12 @@ function _intWaMsg(g, mes) {
   return 'Hola Sophie, estoy interesado en reservar una plaza para el intensivo de ' + m + ', ' + (g.titulo || '').toLowerCase() + ', los ' + (g.dias || '').toLowerCase() + ' de ' + (g.horario || '') + '. ¿Cómo puedo inscribirme?';
 }
 function _intWaUrl(g, mes) { return 'https://wa.me/' + INTENSIVOS_WA + '?text=' + encodeURIComponent(_intWaMsg(g, mes)); }
-function _intPeople(cap, ocup) {
+function _intPeople(cap, ocup, muted) {
   cap = +cap || 6; const o = (ocup === null || ocup === undefined || ocup === '') ? 0 : (+ocup || 0);
   const person = c => '<svg width="26" height="26" viewBox="0 0 24 24" fill="' + c + '"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>';
+  const occ = muted ? '#9aa7b4' : '#006AA7', fre = muted ? '#d3d9e0' : '#cbd5e1';
   let s = '';
-  for (let i = 0; i < cap; i++) s += person(i < o ? '#006AA7' : '#cbd5e1');
+  for (let i = 0; i < cap; i++) s += person(i < o ? occ : fre);
   return '<div style="display:flex;gap:3px;flex-wrap:wrap">' + s + '</div>';
 }
 // Barra superior de urgencia (estado automático).
@@ -3087,7 +3088,7 @@ async function renderIntensivos() {
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">${_icn('cal', '#052D49', 22)}<span style="font-size:19px;font-weight:700;color:#052D49">${esc(g.dias)}</span></div>
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">${_icn('clock', '#052D49', 22)}<span style="font-size:21px;font-weight:800;color:#052D49">${esc(g.horario)}</span><span style="font-size:12px;color:#94a3b8">hora de Suecia</span></div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        ${_intPeople(g.cap, g.ocup)}
+        ${_intPeople(g.cap, g.ocup, full)}
         ${badge}
       </div>
       <div style="font-size:13px;color:#64748b;margin-top:10px;font-weight:600">${plazas}</div>
@@ -3138,10 +3139,7 @@ async function renderIntensivos() {
       <h2 style="text-align:center;font-size:28px;font-weight:900;color:#052D49;margin-bottom:6px">Mucho más que un intensivo</h2>
       <div style="text-align:center;font-size:18px;font-weight:800;color:#075985;margin-bottom:20px">${pr.clasesInt || 16} clases intensivas + ${pr.clasesGrupo || 8} clases grupales = <span style="color:#16883E">${totalClases} clases en total</span></div>
       <div style="background:#eef4fb;border-radius:22px;padding:24px 18px;display:grid;grid-template-columns:repeat(2,1fr);gap:16px" class="int-benefits">
-        ${[['laptop','Acceso completo a la plataforma durante 8 semanas'],['users','Membresía incluida'],['cal','Clases grupales semanales'],['book','Material de estudio en PDF'],['chat','Práctica real y correcciones personalizadas'],['headset','Acompañamiento por WhatsApp']].map(b=>`<div style="text-align:center">${_icn(b[0],'#052D49',28)}<div style="font-size:13px;color:#334155;font-weight:600;margin-top:6px;line-height:1.3">${b[1]}</div></div>`).join('')}
-      </div>
-      <div style="text-align:center;margin-top:22px">
-        <span style="display:inline-block;background:#052D49;color:#fff;border-radius:16px;padding:16px 28px;font-size:18px;font-weight:800">Programa completo: <span style="color:#FECC02">4.000 SEK</span> · Todo incluido</span>
+        ${[['laptop','Acceso completo a la plataforma durante 8 semanas'],['users','Clases grupales incluidas'],['cal','Una clase grupal por semana'],['book','Material de estudio en PDF'],['chat','Práctica real y correcciones personalizadas'],['headset','Acompañamiento por WhatsApp']].map(b=>`<div style="text-align:center">${_icn(b[0],'#052D49',28)}<div style="font-size:13px;color:#334155;font-weight:600;margin-top:6px;line-height:1.3">${b[1]}</div></div>`).join('')}
       </div>
     </div>
     <style>@media(min-width:768px){.int-benefits{grid-template-columns:repeat(6,1fr)!important}}</style>
